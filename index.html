@@ -232,6 +232,8 @@ function defaults(team){
     stype:s[5]>=6?'jump':s[5]>=4?'jf':'float',spos:'2',sdist:'1',
     hair:hs[(i+team*2)%hs.length],hcol:hc[(i*3+team)%3],skin:sk[(i+team)%4],sup:sp[(i+1)%4],side:'both'}));
 }
+// 保存データの読み込み(load)で使うので、ここより後ろに移さないこと
+const STYLE_BY_POS={OH:['PH','TE','PA','WB','BS','MM'],OP:['PH','BS','CL'],MB:['PH','WB','SP','RM','MM'],S:['SP','DG','BO'],L:['DG','PA','BO']};
 const KEY='vb-proto-v1';
 function sanitize(p,d){
   const o=Object.assign({},d,p||{});
@@ -274,7 +276,6 @@ const STYLES={
   RM:['リードマスター','前衛にいると、相手のトスの0.3秒前に上がる先が分かります。'],
   DG:['ディガー','弾かれそうなボールをコート内に残しやすくなります。'],
   BO:['ブースター','セット開始からどちらかが5点になるまで、コートの味方全員の全能力+3。']};
-const STYLE_BY_POS={OH:['PH','TE','PA','WB','BS','MM'],OP:['PH','BS','CL'],MB:['PH','WB','SP','RM','MM'],S:['SP','DG','BO'],L:['DG','PA','BO']};
 const SLOTS=['S','OH','MB','OP','OH','MB'],SLOT_NAME=['セッター','OH(1)','MB(1)','オポジット','OH(2)','MB(2)'];
 const SQUAD_NEED={S:1,OH:2,MB:2,OP:1,L:1},AI_SQUAD={S:2,OH:4,MB:4,OP:2,L:2};
 
@@ -1714,7 +1715,7 @@ function menu(){
 }
 function roster(t){
   sheet.hidden=false;sheet.scrollTop=0;
-  const tn=h('input',{id:'f-team',value:NAMES[t],maxLength:10,onchange:()=>{NAMES[t]=tn.value.trim()||NAMES[t];tn.value=NAMES[t];saveNames()}});
+  const tn=h('input',{id:'f-team',value:NAMES[t],maxLength:10,oninput:()=>{const v=tn.value.trim();if(v){NAMES[t]=v;saveNames()}},onchange:()=>{NAMES[t]=tn.value.trim()||NAMES[t];tn.value=NAMES[t];saveNames()}});
   sheet.replaceChildren(btn('戻る',menu,'go'),h('label',{className:'f'},h('span',{textContent:'チーム名'}),tn),h('h2',{textContent:'選手 20人(OH6・MB5・OP3・S3・L3)'}),h('div',{className:'list'},
     ...ROSTER[t].map((p,i)=>btn(`${p.num} ${p.name}${p.given?' '+p.given:''}　${p.pos}　${STYLES[p.style][0]}　${p.hand==='L'?'左':'右'}利き`,()=>edit(t,i))),
     btn('初期登録に戻す',()=>{const old=ROSTER[t];ROSTER[t]=defaults(t);old.forEach((p,i)=>{if(p.fixed){ROSTER[t][i].style=p.style;ROSTER[t][i].fixed=true}});save();roster(t)})));
@@ -1725,7 +1726,7 @@ function edit(t,i){
   const p=ROSTER[t][i];
   const field=(l,el)=>h('label',{className:'f'},h('span',{textContent:l}),el);
   const sel=(k,obj)=>{const s=h('select',{id:'f-'+k,onchange:()=>{p[k]=s.value;save()}},...Object.entries(obj).map(([v,n])=>h('option',{value:v,textContent:n})));s.value=p[k];return s};
-  const inp=(k,type)=>{const e=h('input',{id:'f-'+k,type,value:p[k],maxLength:8,onchange:()=>{p[k]=type==='number'?clamp(parseInt(e.value)||1,1,99):e.value.trim()||(k==='name'?'選手':'');e.value=p[k];save()}});return e};
+  const inp=(k,type)=>{const e=h('input',{id:'f-'+k,type,value:p[k],maxLength:8,oninput:()=>{const v=e.value.trim();if(type!=='number'&&(v||k==='given')){p[k]=v.slice(0,8);save()}},onchange:()=>{p[k]=type==='number'?clamp(parseInt(e.value)||1,1,99):e.value.trim()||(k==='name'?'選手':'');e.value=p[k];save()}});return e};
   const skills=h('div');
   const draw=()=>{const sum=p.sk.reduce((a,b)=>a+b,0);
     skills.replaceChildren(h('h2',{textContent:`能力 合計${sum}/40`}),...SK.map((n,k)=>{const b=(txt,d)=>{const e=btn(txt,()=>{p.sk[k]+=d;save();draw()});e.disabled=d<0?p.sk[k]<=0:(p.sk[k]>=10||sum>=40);return e};return h('div',{},h('div',{className:'f'},h('span',{textContent:n}),b('−',-1),h('em',{textContent:p.sk[k]}),b('+',1)),h('p',{className:'lv',textContent:levelText(k,p.sk[k])}))}))};

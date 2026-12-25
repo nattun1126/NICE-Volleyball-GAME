@@ -128,6 +128,26 @@ button.wide{width:100%;margin-top:14px}
 .bf{display:flex;flex-direction:column;gap:3px;align-items:flex-start}.bf.t1{align-items:flex-end}
 .bf span{font-size:11px;font-weight:900;padding:3px 9px;border-radius:999px;background:#2f6bff;color:#fff;border:1px solid var(--gold)}.bf.t1 span{background:#d8303f}
 .land #buff{top:88px}
+#tags{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+#tags span{position:absolute;left:0;top:0;font-size:9px;line-height:1.35;font-weight:700;color:#fff;background:rgba(0,0,0,.38);padding:0 3px;border-radius:3px;white-space:nowrap;transform-origin:0 50%}
+#tags span.tap{pointer-events:auto;cursor:pointer}
+#tags span.tap::after{content:'';position:absolute;inset:-7px -5px}
+.pS{--pc:rgba(35,105,255,.65)}.pOH{--pc:rgba(255,85,170,.65)}.pOP{--pc:rgba(225,35,35,.65)}.pMB{--pc:rgba(25,155,70,.65)}.pL{--pc:rgba(255,255,255,.75)}
+#tags span.pS,#tags span.pOH,#tags span.pOP,#tags span.pMB,#tags span.pL,#info i{background:var(--pc)}
+#tags span.pL,#info i.pL{color:#14203a}
+#info{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(3,10,24,.45)}
+#info .card{width:min(100%,340px);max-height:100%;overflow:auto;background:#101f38;color:#fff;border:2px solid #2f6bff;border-radius:16px;padding:14px 16px}
+#info .card.t1{border-color:#d8303f}
+#info h2{margin:2px 0 6px;font-size:22px}#info small{opacity:.75}
+#info p{margin:6px 0;display:flex;gap:10px;align-items:center;font-size:13px}#info i{font-style:normal;font-weight:700;padding:2px 9px;border-radius:999px}#info em{font-style:normal}
+#info .sk{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;margin:8px 0;font-size:14px}
+#info .sk div{display:flex;justify-content:space-between;border-bottom:1px solid rgba(255,255,255,.14)}
+#info .up{color:#6ff0a8}#info .down{color:#ff9a9a}
+#info p.sty{flex-direction:column;align-items:flex-start;gap:2px}#info .sty span{opacity:.8;font-size:12px}
+#info button{width:100%;margin-top:8px}
+.land #info .card{width:min(100%,460px)}
+#info[hidden]{display:none}
+
 #marks button.weak{pointer-events:none;background:#ffd23f;color:#3a1500;border-color:#ff5a2a;min-height:30px}
 #pow.hot i{background:#ff3b30}#pow::after{content:"";position:absolute;left:0;right:0;bottom:70%;height:2px;background:#ff3b30}
 #cele .flash{position:absolute;inset:0;background:#fff;opacity:0;animation:flash .45s ease-out}
@@ -150,7 +170,7 @@ button.wide{width:100%;margin-top:14px}
 #cele span.sty{font-size:13px;color:#ffe66b}
 @media (prefers-reduced-motion:reduce){#cele i,#cele u,#cele .flash,#cele .rays,#cele .ring{display:none}#cele .band,#cele b,.nt{animation:none!important}}
 </style>
-<div id="app"><div id="score" hidden></div><div id="msg"></div><div id="marks"></div><div id="ring" hidden></div><div id="pow" hidden><i></i></div><div id="fb"></div><div id="cele" hidden></div><div id="grade" hidden></div><div id="note" hidden></div><div id="buff" hidden></div><div id="renda" hidden>連打！</div><div id="tools" hidden></div><div id="stick" hidden><i></i></div><button id="act" type="button" class="go" hidden></button><div id="dock"></div><div id="sheet" class="sheet" hidden></div></div>
+<div id="app"><div id="tags" hidden></div><div id="score" hidden></div><div id="msg"></div><div id="marks"></div><div id="ring" hidden></div><div id="pow" hidden><i></i></div><div id="fb"></div><div id="cele" hidden></div><div id="grade" hidden></div><div id="note" hidden></div><div id="info" hidden></div><div id="buff" hidden></div><div id="renda" hidden>連打！</div><div id="tools" hidden></div><div id="stick" hidden><i></i></div><button id="act" type="button" class="go" hidden></button><div id="dock"></div><div id="sheet" class="sheet" hidden></div></div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 <script>
 'use strict';
@@ -171,7 +191,7 @@ function defaults(team){
   const names=team===0?['青木','伊藤','上田','遠藤','岡本','加藤','木村','工藤','小林','佐藤','清水','鈴木','高橋','田中','千葉','土屋','中島','西田','野村','長谷川']
                       :['中村','西川','野口','橋本','林','原','藤井','星野','松本','三浦','村上','森','山口','渡辺','安田','矢野','横山','吉田','和田','渡部'];
   const hs=Object.keys(HAIR),hc=Object.keys(HCOL),sk=Object.keys(SKIN),sp=Object.keys(SUP);
-  return list.map(([pos,num,s,style],i)=>({name:names[i],num,pos,sk:s.slice(),style,fixed:false,hand:(pos==='OP'&&i===3)?'L':'R',
+  return list.map(([pos,num,s,style],i)=>({name:names[i],given:'',num,pos,sk:s.slice(),style,fixed:false,hand:(pos==='OP'&&i===3)?'L':'R',
     stype:s[5]>=6?'jump':s[5]>=4?'jf':'float',spos:'2',sdist:'1',
     hair:hs[(i+team*2)%hs.length],hcol:hc[(i*3+team)%3],skin:sk[(i+team)%4],sup:sp[(i+1)%4],side:'both'}));
 }
@@ -184,7 +204,7 @@ function sanitize(p,d){
   if(!['float','jf','jump'].includes(o.stype))o.stype=d.stype;
   if(!['-3.8','-2','0','2','3.8'].includes(o.spos))o.spos=d.spos;
   if(!['0.3','1','2','3.5','5'].includes(o.sdist))o.sdist=d.sdist;
-  o.name=String(o.name).slice(0,8);o.num=Math.max(1,Math.min(99,parseInt(o.num)||d.num));
+  o.name=String(o.name).slice(0,8);o.given=String(o.given||'').slice(0,8);o.num=Math.max(1,Math.min(99,parseInt(o.num)||d.num));
   return o;
 }
 function load(){
@@ -198,6 +218,10 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify({v:1,teams:ROSTER}))
 let ROSTER=load();
 const NKEY='vb-names-v1';
 let NAMES=['チーム青','チーム赤'];
+const TKEY='vb-tags-v1';
+let tagsOn=true;
+try{tagsOn=localStorage.getItem(TKEY)!=='off'}catch(e){}
+const toggleTags=()=>{tagsOn=!tagsOn;try{localStorage.setItem(TKEY,tagsOn?'on':'off')}catch(e){}};
 try{const n=JSON.parse(localStorage.getItem(NKEY));if(Array.isArray(n))NAMES=NAMES.map((v,i)=>String(n[i]||v).slice(0,10))}catch(e){}
 const saveNames=()=>{try{localStorage.setItem(NKEY,JSON.stringify(NAMES))}catch(e){}};
 // ---- プレースタイル・コンディション・能力補正 ----
@@ -329,6 +353,7 @@ function showOpponent(){
 function showConfig(){
   sheet.replaceChildren(tabBar('conf'),h('h2',{textContent:'設定'}),
     btn(soundOn?'音 ON':'音 OFF',()=>{soundOn=!soundOn;showConfig()},'wide'),
+    btn(tagsOn?'選手の名字表示 ON':'選手の名字表示 OFF',()=>{toggleTags();showConfig()},'wide'),
     btn('試合を中断してホームへ',()=>{G.flight=null;G.timers=[];saveCareer();menu()},'wide'));sheet.hidden=false;
 }
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
@@ -793,7 +818,7 @@ function home(T,c){ // 専門配置
   return [-2.9,6.6];
 }
 const move=(T,c,x,d,pose)=>{const p=W(T.t,x,d);c.a.go(p.x,p.z);if(pose)c.a.pose=pose};
-function baseDefense(T){for(const c of T.court){if(c.front)move(T,c,clamp(home(T,c)[0],-2.4,2.4),.7,'netUp');else{const x=c.role==='OH'?0:(c.role==='L'||c.role==='MB')?-3:3;move(T,c,x,c.role==='OH'?7.6:6.2,'deep')}}}
+function baseDefense(T){for(const c of T.court){if(c.front)move(T,c,clamp(home(T,c)[0],-2.4,2.4),.7,'netUp');else{const x=c.role==='OH'?0:(c.role==='L'||c.role==='MB')?-3:3;move(T,c,x,c.role==='OH'?6.1:4.7,'deep')}}}
 function attackShape(T,setter){
   for(const c of T.court){if(c===setter)continue;
     if(c.front){const sw=T.s1?-1:1; // S1のサーブレシーブだけOHとOPが左右逆
@@ -1425,7 +1450,7 @@ function howto(){
     sec('3. 遠いボールは連打!','守備範囲の外のボールには「連打!」が出ます。','3回以上続けて連打すると移動速度が50%以上アップし、続けるほど速くなります。追いつけば自動で拾います。体力を3使います。'),
     sec('カバー','レシーブが乱れて短く上がったら、近くの味方が追います。連打するとつなげます。'),
     sec('4. トス','打たせたい選手の札をタップします。水色の輪が目印です。'),
-    sec('5. スパイク','相手コートを長押しして狙い、指を離します。長く押すほど強くなります。','アタックラインの内側を短くタップすると、フェイントです。','パワー7割以上(ゲージが赤)のスパイクはボールが赤くなり、レシーブすると元に戻ります。','体力30以下になった選手は、サーブの前に知らせます。ムードメーカーとブースターの効果中は、サーブ前に表示が出ます。','10打数以上で決定率が20%未満の選手は、体力の減りが3から5になります。20%を超えると戻ります。','Aパスではセッターがジャンプトスをします(体力を1使います)。','トスの評価が「乱れ」だと、50%で狙いから少しずれます。'),
+    sec('5. スパイク','相手コートを長押しして狙い、指を離します。長く押すほど強くなります。','アタックラインの内側を短くタップすると、フェイントです。','パワー7割以上(ゲージが赤)のスパイクはボールが赤くなり、レシーブすると元に戻ります。','ラリーが終わってから次のサーブまでの間は、頭の横の名字をタップすると選手の情報が見られます(見ている間は試合が止まります)。','体力30以下になった選手は、サーブの前に知らせます。ムードメーカーとブースターの効果中は、サーブ前に表示が出ます。','10打数以上で決定率が20%未満の選手は、体力の減りが3から5になります。20%を超えると戻ります。','Aパスではセッターがジャンプトスをします(体力を1使います)。','トスの評価が「乱れ」だと、50%で狙いから少しずれます。'),
     sec('6. ブロック','トスが上がる前に、打ちそうな相手選手を直接タップしてマークします。','相手が打つ直前に、もう一度タップしてジャンプします。'),
     sec('一人称モード(横画面・開発中)','このモードは開発中です。うまく動かないことがあります。','左下のスティックで移動し、右下のボタンでレシーブ、ジャンプ、ブロックします。','自分が打つときは、黄色の輪へ走って「ジャンプ」し、相手コートを長押しします。'),
     sec('ルールと試合','ラリーポイント制で、2点差がつくまで続きます。サーブ権を取ったチームはローテーションします。','交代とタイムアウトは、プレーが止まっているときに使えます。','タイムアウトを取ると、全選手の体力が20回復します(1セットに2回)。相手もタイムアウトを取ります。','体力が落ちた選手をベンチに下げて休ませると、1ラリーにつき5回復します。','ジャンプや連打で体力が減り、30を下回ると全スキルが5下がります。味方に疲れた選手がいると「メニュー」ボタンに！が付きます。'),
@@ -1439,7 +1464,7 @@ function howto(){
 // ---- メニューと選手登録 ----
 const LEVELS=[[3,'よわい'],[6,'ふつう'],[8,'つよい'],[10,'とてもつよい']];
 function menu(){
-  $('cele').hidden=true;G.phase='menu';if(G.me){G.me.m.neck.visible=true;G.me.m.arm.R.sh.visible=G.me.m.arm.L.sh.visible=true}clearUI();msg('');$('score').hidden=true;$('tools').hidden=true;setLandscape(false);
+  $('info').hidden=true;G.info=null;$('cele').hidden=true;G.phase='menu';if(G.me){G.me.m.neck.visible=true;G.me.m.arm.R.sh.visible=G.me.m.arm.L.sh.visible=true}clearUI();msg('');$('score').hidden=true;$('tools').hidden=true;setLandscape(false);
   let fmt=G.fmt;
   const who=h('select',{id:'who',onchange:()=>G.meIdx=+who.value},...ROSTER[0].map((p,i)=>h('option',{value:i,textContent:`${p.num} ${p.name}(${p.pos})`})));
   who.value=G.meIdx;
@@ -1449,6 +1474,7 @@ function menu(){
     h('header',{},h('h1',{textContent:'ナイスキーバレー'}),h('div',{className:'vs'},h('span',{textContent:NAMES[0]}),h('i',{textContent:'VS'}),h('span',{textContent:NAMES[1]}))),
     btn('遊び方を見る',howto,'wide'),
     btn(!Crowd.tapped?'♪ タップで音楽を流す':soundOn?'音 ON':'音 OFF',(ev)=>{if(Crowd.tapped)soundOn=!soundOn;ev.target.textContent=soundOn?'音 ON':'音 OFF'},'wide'),
+    btn(tagsOn?'選手の名字表示 ON':'選手の名字表示 OFF',()=>{toggleTags();draw()},'wide'),
     lab('操作モード'),seg([['std','基本(指示)'],['fp','一人称(開発中)']],G.mode,k=>G.mode=k),
     fp()?h('div',{},who,h('p',{className:'note',textContent:'試合が始まると横画面になります。スマホを横に持ってください。左下で移動、右下でレシーブ・ジャンプ・ブロック。'})):null,
     lab('相手の強さ'),seg(LEVELS,G.level,k=>G.level=k,'four'),h('p',{className:'note',textContent:`相手の全スキルが${G.level}になります(リベロのレシーブは${libRcv(G.level)})`}),
@@ -1462,7 +1488,7 @@ function roster(t){
   sheet.hidden=false;sheet.scrollTop=0;
   const tn=h('input',{id:'f-team',value:NAMES[t],maxLength:10,onchange:()=>{NAMES[t]=tn.value.trim()||NAMES[t];tn.value=NAMES[t];saveNames()}});
   sheet.replaceChildren(btn('戻る',menu,'go'),h('label',{className:'f'},h('span',{textContent:'チーム名'}),tn),h('h2',{textContent:'選手 20人(OH6・MB5・OP3・S3・L3)'}),h('div',{className:'list'},
-    ...ROSTER[t].map((p,i)=>btn(`${p.num} ${p.name}　${p.pos}　${STYLES[p.style][0]}　${p.hand==='L'?'左':'右'}利き`,()=>edit(t,i))),
+    ...ROSTER[t].map((p,i)=>btn(`${p.num} ${p.name}${p.given?' '+p.given:''}　${p.pos}　${STYLES[p.style][0]}　${p.hand==='L'?'左':'右'}利き`,()=>edit(t,i))),
     btn('初期登録に戻す',()=>{const old=ROSTER[t];ROSTER[t]=defaults(t);old.forEach((p,i)=>{if(p.fixed){ROSTER[t][i].style=p.style;ROSTER[t][i].fixed=true}});save();roster(t)})));
 }
 // プレースタイルは選手ごとに固定(変更不可)
@@ -1471,12 +1497,12 @@ function edit(t,i){
   const p=ROSTER[t][i];
   const field=(l,el)=>h('label',{className:'f'},h('span',{textContent:l}),el);
   const sel=(k,obj)=>{const s=h('select',{id:'f-'+k,onchange:()=>{p[k]=s.value;save()}},...Object.entries(obj).map(([v,n])=>h('option',{value:v,textContent:n})));s.value=p[k];return s};
-  const inp=(k,type)=>{const e=h('input',{id:'f-'+k,type,value:p[k],maxLength:8,onchange:()=>{p[k]=type==='number'?clamp(parseInt(e.value)||1,1,99):e.value.trim()||'選手';e.value=p[k];save()}});return e};
+  const inp=(k,type)=>{const e=h('input',{id:'f-'+k,type,value:p[k],maxLength:8,onchange:()=>{p[k]=type==='number'?clamp(parseInt(e.value)||1,1,99):e.value.trim()||(k==='name'?'選手':'');e.value=p[k];save()}});return e};
   const skills=h('div');
   const draw=()=>{const sum=p.sk.reduce((a,b)=>a+b,0);
     skills.replaceChildren(h('h2',{textContent:`能力 合計${sum}/40`}),...SK.map((n,k)=>{const b=(txt,d)=>{const e=btn(txt,()=>{p.sk[k]+=d;save();draw()});e.disabled=d<0?p.sk[k]<=0:(p.sk[k]>=10||sum>=40);return e};return h('div',{},h('div',{className:'f'},h('span',{textContent:n}),b('−',-1),h('em',{textContent:p.sk[k]}),b('+',1)),h('p',{className:'lv',textContent:levelText(k,p.sk[k])}))}))};
   draw();
-  sheet.replaceChildren(btn('一覧へ戻る',()=>roster(t),'go'),field('名前',inp('name','text')),field('背番号',inp('num','number')),field('ポジション',h('em',{textContent:p.pos})),styleField(p),field('利き手',sel('hand',{R:'右',L:'左'})),
+  sheet.replaceChildren(btn('一覧へ戻る',()=>roster(t),'go'),field('名字',inp('name','text')),field('名前',inp('given','text')),field('背番号',inp('num','number')),field('ポジション',h('em',{textContent:p.pos})),styleField(p),field('利き手',sel('hand',{R:'右',L:'左'})),
     field('髪型',sel('hair',HAIR)),field('髪色',sel('hcol',HCOL)),field('肌の色',sel('skin',SKIN)),field('サポーター',sel('sup',SUP)),field('サポーター左右',sel('side',SIDE)),h('h2',{textContent:'サーブ'}),field('種類',sel('stype',{float:'フローター(変化なし)',jf:'ジャンプフローター(揺れる)',jump:'ジャンプサーブ(速い回転)'})),field('打つ場所',sel('spos',{'-3.8':'左端','-2':'左寄り','0':'中央','2':'右寄り','3.8':'右端'})),field('線からの距離',sel('sdist',{'0.3':'すぐ後ろ','1':'1m','2':'2m','3.5':'3.5m','5':'5m'})),skills,h('h2',{textContent:'通算記録'}),h('div',{className:'rec'},...COLS.map((c,k)=>h('div',{},h('span',{textContent:['','攻撃','攻撃','','攻撃','','攻撃',''][k]||(k>=8&&k<=12?'サーブ':k>=13?'レシーブ':'')}),h('small',{textContent:c[0]}),h('b',{textContent:c[1](CAREER[t][i])})))),h('p',{className:'note',textContent:'変更は自動保存され、次の試合から反映されます。相手チームの能力は、試合では「相手の強さ」が優先されます。'}));
   sheet.scrollTop=0;
 }
@@ -1513,6 +1539,7 @@ function resize(){const w=app.clientWidth,hh=app.clientHeight;renderer.setSize(w
 addEventListener('resize',()=>{if(G.phase==='menu')resize();else setLandscape(fp())});resize();
 const look=V(0,0,1.4);
 function step(dt){ // dt: 実時間
+  if(G.info){if(!canPeek()||!sheet.hidden)closeInfo();else return} // 選手情報を見ている間も止める
   if(!sheet.hidden&&G.phase!=='menu')return; // メニューを開いている間は止める
   if(G.input&&G.input.tick)G.input.tick(dt);
   const sdt=dt*TS;G.clock+=sdt;
@@ -1535,6 +1562,33 @@ const recvRing=feetRing('#ffd23f'),tossRing=feetRing('#36e0ff');
 let gradeTimer;
 function showToss(T,g){const e=$('grade');e.replaceChildren(h('b',{textContent:'トス '+g}),h('small',{textContent:NAMES[T.t]}));e.className={GOOD:'gA','やや乱れ':'gB','乱れ':'gC'}[g];e.hidden=false;clearTimeout(gradeTimer);gradeTimer=setTimeout(()=>e.hidden=true,1300);G.toss=G.toss||{};G.toss[g]=(G.toss[g]||0)+1}
 function showGrade(t,g){const e=$('grade');e.replaceChildren(h('b',{textContent:g+'パス'}),h('small',{textContent:{A:'セッター定位置へきれいに返球',B:'アタックラインの内側へ返球',C:'ラインの外。クイックは使えません'}[g]}));e.className='g'+g;e.hidden=false;clearTimeout(gradeTimer);gradeTimer=setTimeout(()=>e.hidden=true,1500)}
+const tagEls=[];
+const POS_NAME={S:'セッター',OH:'アウトサイドヒッター',OP:'オポジット',MB:'ミドルブロッカー',L:'リベロ'};
+const canPeek=()=>G.phase==='point'||G.phase==='ready'; // ラリー終了後〜サーブを打つまで
+function closeInfo(){G.info=null;$('info').hidden=true}
+function openInfo(a){
+  if(!canPeek())return;G.info=a;const d=a.d,e=$('info');
+  const sk=SK.map((n,k)=>{const v=a.eff(k);return h('div',{},h('span',{textContent:n}),h('b',{textContent:v===d.sk[k]?v:`${d.sk[k]} → ${v}`,className:v>d.sk[k]?'up':v<d.sk[k]?'down':''}))});
+  e.replaceChildren(h('div',{className:'card t'+a.team},
+    h('small',{textContent:NAMES[a.team]+'　背番号'+d.num}),
+    h('h2',{textContent:d.name+(d.given?' '+d.given:'')}),
+    h('p',{},h('i',{className:'p'+d.pos,textContent:POS_NAME[d.pos]}),h('em',{textContent:`体力 ${Math.round(a.st)}/${a.max}${a.unwell?'　▼不調':''}`})),
+    h('div',{className:'sk'},...sk),
+    h('p',{className:'sty'},h('b',{textContent:'プレースタイル: '+STYLES[d.style][0]}),h('span',{textContent:STYLES[d.style][1]})),
+    h('button',{type:'button',className:'go',textContent:'閉じる'})));
+  e.hidden=false}
+$('info').addEventListener('click',e=>{if(e.target===$('info')||e.target.tagName==='BUTTON')closeInfo()});
+function tagMark(){
+  const box=$('tags'),show=tagsOn&&G.phase!=='menu'&&G.phase!=='select'&&sheet.hidden;
+  box.hidden=!show;if(!show)return;
+  const list=G.teams.flatMap(T=>T.court.map(c=>c.a)),right=V(1,0,0).applyQuaternion(camera.quaternion),w=app.clientWidth,hh=app.clientHeight;
+  while(tagEls.length<list.length){const e=h('span');const i=tagEls.length;e.addEventListener('click',()=>e.actor&&openInfo(e.actor));box.append(e);tagEls.push(e)}
+  tagEls.forEach((e,i)=>{const a=list[i];let on=!!a&&!(fp()&&a===G.me);
+    if(on){const p=a.m.neck.getWorldPosition(V());p.y+=.22;const c=p.clone().project(camera),q=screen(p.addScaledVector(right,.17));
+      on=c.z<1&&q.x>0&&q.x<w&&q.y>0&&q.y<hh;
+      if(on){e.actor=a;const cls='p'+a.d.pos+(canPeek()?' tap':'');if(e.className!==cls)e.className=cls;if(e.textContent!==a.d.name)e.textContent=a.d.name;e.style.transform=`translate(${Math.round(q.x+1)}px,${Math.round(q.y)}px) translateY(-50%) scale(.75)`}}
+    e.hidden=!on});
+}
 function buffMark(){const e=$('buff'),show=G.phase==='ready'&&sheet.hidden;
   const list=show?G.teams.map(T=>effectsOf(T).filter(x=>x[0]!=='CL').map(x=>`${STYLES[x[0]][0]} 全能力+${x[1]}`)):[[],[]];
   const key=list.map(l=>l.join()).join('|');if(e.dataset.k===key)return;e.dataset.k=key;
@@ -1565,6 +1619,7 @@ function render(dt){
     for(let k=0;k<6;k++){const o=placed.find(o=>Math.abs(o.x-x)<60&&Math.abs(o.y-y)<46);if(!o)break;y=o.y-48}
     placed.push({x,y});m.b.style.left=x+'px';m.b.style.top=y+'px'}
   renderer.render(scene,camera);
+  tagMark();
 }
 let last=performance.now();
 renderer.setAnimationLoop((now)=>{const dt=Math.min(.05,(now-last)/1000);last=now;if(G.manual)return;step(dt);render(dt)});

@@ -205,6 +205,7 @@ button.to{margin:8px 0}button.to:disabled{opacity:.4}
 .hist{display:flex;flex-direction:column;gap:6px}.hist>div{display:flex;gap:8px;align-items:center;background:#14264a;border-radius:10px;padding:6px 8px}
 .hist i{font-style:normal;font-weight:900;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;flex:none;background:#ffb000;color:#201500}.hist .l i{background:#5b6d8c;color:#fff}
 .hist span{display:flex;flex-direction:column;flex:1;min-width:0}.hist small{font-size:10px;opacity:.75}.hist b{font-size:13px}
+button.start.resume{white-space:pre-line;font-size:18px;line-height:1.5;letter-spacing:.02em}
 </style>
 <div id="app"><div id="tags" hidden></div><div id="score" hidden></div><div id="msg"></div><div id="marks"></div><div id="ring" hidden></div><div id="pow" hidden><i></i></div><div id="fb"></div><div id="cele" hidden></div><div id="grade" hidden></div><div id="note" hidden></div><div id="info" hidden></div><div id="buff" hidden></div><div id="renda" hidden>連打！</div><div id="tools" hidden></div><div id="stick" hidden><i></i></div><button id="act" type="button" class="go" hidden></button><div id="dock"></div><div id="sheet" class="sheet" hidden></div></div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
@@ -286,7 +287,7 @@ function effectsOf(T){
   if(has('CL')&&Math.max(me,op)>=20)out.push(['CL',3]);
   return out;
 }
-function bonusOf(a){const T=a.T;if(!T||!T.court.some(c=>c.a===a))return 0;return effectsOf(T).reduce((n,e)=>n+e[1],0)}
+function bonusOf(a){const T=a.T;if(!T||!T.court.some(c=>c.a===a))return 0;return effectsOf(T).reduce((n,e)=>Math.max(n,e[1]),0)}
 
 // 不調: 20人から6人(各ポジション2人まで)
 function rollUnwell(t){
@@ -323,7 +324,7 @@ function teamType(t,st,unwell){
 }
 function setStarters(T,st){
   const of=(i)=>T.actors.find(a=>a.idx===i);
-  T.order=st.order.map(of);T.roles=SLOTS.slice();T.libero=of(st.libero);T.pairs=[];T.subs=0;T.court=[];T.reliefs=[];T.actors.forEach(a=>{a.served=false;a.reliefRcv=false});
+  T.order=st.order.map(of);T.roles=SLOTS.slice();T.libero=of(st.libero);T.pairs=[];T.subs=0;T.court=[];T.reliefs=[];T.used={dbl:0,srv:0,rcv:0};T.actors.forEach(a=>{a.served=false;a.reliefRcv=false});
 }
 function makeTeam(t,squad,st,unwell){
   const T={t,timeouts:2,court:[]};
@@ -392,7 +393,7 @@ function tabBar(cur){
   const T=G.teams[0],to=btn(`⏱ タイムアウト(残り${T.timeouts}回・全員の体力+20)`,timeout,'wide to');to.disabled=G.phase!=='ready'||T.timeouts<1;
   return h('div',{className:'tabs'},btn('✕ 試合に戻る',()=>{sheet.hidden=true},'go'),to,h('div',{className:'seg'},...tabs.map(([k,l,f])=>btn(l,()=>{f();sheet.scrollTop=0},k===cur?'on':''))));
 }
-const effectText=(T)=>{const e=effectsOf(T);return e.length?'発動中: '+e.map(([k,v])=>STYLES[k][0]+' +'+v).join(' / '):'発動中の効果はありません'};
+const effectText=(T)=>{const e=effectsOf(T);return e.length?'発動中: '+e.map(([k])=>STYLES[k][0]).join('・')+' +3(重複なし)':'発動中の効果はありません'};
 function playerRow(a,extra){
   const s=[0,1,2,3,4,5,6,7].map(i=>a.eff(i)),on=a.T.court.some(c=>c.a===a);
   return h('div',{className:'pr'},h('b',{textContent:`${a.d.num} ${a.d.name}　${a.d.pos}　${on?'出場中':'ベンチ'}${a.unwell?'　▼不調':''}${a.tired?'　！疲労':''}`}),
@@ -412,7 +413,7 @@ function showConfig(){
   sheet.replaceChildren(tabBar('conf'),h('h2',{textContent:'設定'}),
     btn(soundOn?'音 ON':'音 OFF',()=>{soundOn=!soundOn;showConfig()},'wide'),
     btn(tagsOn?'選手の名字表示 ON':'選手の名字表示 OFF',()=>{toggleTags();showConfig()},'wide'),
-    btn('試合を中断してホームへ',()=>{G.flight=null;G.timers=[];saveCareer();menu()},'wide'));sheet.hidden=false;
+    btn('中断してホームへ(あとで再開できます)',()=>{G.flight=null;G.timers=[];saveCareer();menu()},'wide'));sheet.hidden=false;
 }
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t,rnd=(a,b)=>a+Math.random()*(b-a);
@@ -982,7 +983,7 @@ function hud(){
   $('score').replaceChildren(team(0),h('b',{textContent:G.score[0]}),h('em',{textContent:'SET '+G.sets[0]+'-'+G.sets[1]}),h('b',{textContent:G.score[1]}),team(1));
   const t=$('tools');G.stBtn=btn('☰ メニュー',()=>{showStamina();sheet.scrollTop=0});t.replaceChildren(G.stBtn);
 }
-function timeout(){const T=G.teams[0];if(G.phase!=='ready'||T.timeouts<1)return;T.timeouts--;for(const X of G.teams)X.actors.forEach(a=>a.st=Math.min(a.max,a.st+20));msg('タイムアウト','全選手のスタミナが20回復');hud();showStamina()}
+function timeout(){const T=G.teams[0];if(G.phase!=='ready'||T.timeouts<1)return;T.timeouts--;for(const X of G.teams)X.actors.forEach(a=>a.st=Math.min(a.max,a.st+20));msg('タイムアウト','全選手のスタミナが20回復');saveMatch();hud();showStamina()}
 function nextRally(){
   G.flight=null;G.timers=[];clearUI();G.phase='ready';returnReliefs();$('cele').hidden=true;G.mark=null;G.markOpen=false;
   for(const T of G.teams){lineup(T);T.court.forEach(c=>{c.a.jumped=false;c.a.jt=9;c.a.tw=null;c.a.spd=null;c.a.auto=false})}
@@ -999,6 +1000,7 @@ function nextRally(){
   for(const T of G.teams){const low=T.actors.filter(a=>a.st<=30&&!a.lowNoted);T.actors.forEach(a=>{if(a.st>30)a.lowNoted=false});
     if(low.length){low.forEach(a=>a.lowNoted=true);addNote(T.t,'🔋 体力30以下 '+NAMES[T.t],low.map(a=>`${a.d.num} ${a.d.name}(${Math.round(a.st)})${T.court.some(c=>c.a===a)?'':'[ベンチ]'}`).join('、'))}}
   const notes=(G.notes||[]).splice(0);
+  saveMatch();
   if(notes.length){showNotes(notes);msg('');after(hold(notes)*TS,()=>startServe(sv))}else startServe(sv);
 }
 function startServe(sv){
@@ -1449,6 +1451,36 @@ function celebrate(win,label,why,big,tally,styles=[]){
   if(label==='ナイスキー!'||label==='サービスエース!'||label==='ドシャット!'||big)sfx('fanfare');
   celeTimer=setTimeout(()=>e.hidden=true,big?2100:2000);
 }
+// 途中の試合の保存。新しい版でも読めるように、キーと項目は変えない(増やすだけ)
+const MKEY='vb-match-v1';
+const loadMatch=()=>{try{const m=JSON.parse(localStorage.getItem(MKEY));return m&&m.v===1&&Array.isArray(m.teams)?m:null}catch(e){return null}};
+const clearMatch=()=>{try{localStorage.removeItem(MKEY)}catch(e){}};
+function saveMatch(next){ // next: 'newset'(次のセット前) / 'finish'(結果表示前) / なし(ラリー前)
+  const id=(a)=>a.idx;
+  const teams=G.teams.map(T=>({timeouts:T.timeouts,order:T.order.map(id),roles:T.roles,libero:T.libero.idx,subs:T.subs,used:T.used,
+    pairs:T.pairs.map(p=>[p[0].idx,p[1].idx,p.count]),reliefs:T.reliefs.map(r=>({type:r.type,in:r.in.idx,out:r.out.idx})),
+    actors:T.actors.map(a=>({idx:a.idx,st:a.st,slump:!!a.slump,lowNoted:!!a.lowNoted,served:!!a.served,reliefRcv:!!a.reliefRcv}))}));
+  const m={v:1,next,fmt:G.fmt,level:G.level,mode:G.mode,meIdx:G.meIdx,score:G.score,sets:G.sets,setScores:G.setScores,serving:G.serving,setNo:G.setNo,changed:G.changed,
+    streak:G.streak,unwell:G.unwell.map(s=>[...s]),picks:G.picks,foeSquad:G.foeSquad,stats:G.stats,log:G.log,teams};
+  try{localStorage.setItem(MKEY,JSON.stringify(m))}catch(e){}
+}
+function resumeMatch(){
+  const m=loadMatch();if(!m)return menu();
+  try{
+    stopResult();for(const T of G.teams)T.actors.forEach(a=>a.dispose());
+    const [pts,n]=m.fmt.split('x').map(Number);
+    Object.assign(G,{fmt:m.fmt,level:m.level,mode:m.mode,meIdx:m.meIdx,pts,need:Math.ceil(n/2),best:n,score:m.score,sets:m.sets,setScores:m.setScores,serving:m.serving,setNo:m.setNo,changed:m.changed,
+      streak:m.streak,unwell:m.unwell.map(a=>new Set(a)),picks:m.picks,foeSquad:m.foeSquad,log:m.log,notes:[],teams:[],me:null,phase:'ready',flight:null,timers:[]});
+    G.teams=m.teams.map((s,t)=>{
+      const T=makeTeam(t,s.actors.map(a=>a.idx),{order:s.order,libero:s.libero},G.unwell[t]),of=(i)=>T.actors.find(a=>a.idx===i);
+      for(const x of s.actors){const a=of(x.idx);Object.assign(a,{st:x.st,slump:x.slump,lowNoted:x.lowNoted,served:x.served,reliefRcv:x.reliefRcv})}
+      Object.assign(T,{timeouts:s.timeouts,roles:s.roles.slice(),subs:s.subs,used:s.used,pairs:s.pairs.map(([a,b,c])=>Object.assign([of(a),of(b)],{count:c})),reliefs:s.reliefs.map(r=>({type:r.type,in:of(r.in),out:of(r.out)}))});
+      return T});
+    pickMe();for(const T of G.teams){lineup(T);for(const c of T.court){const [x,d]=home(T,c);const p=W(T.t,x,d);c.a.place(p.x,p.z)}}
+    G.stats=m.stats;$('note').hidden=true;sheet.hidden=true;$('score').hidden=false;$('tools').hidden=false;setLandscape(fp());
+    if(m.next==='finish'){showActors();finishMatch(m.sets[0]>m.sets[1]?0:1)}else if(m.next==='newset'){showActors();newSet()}else nextRally();
+  }catch(e){console.error(e);clearMatch();menu()}
+}
 const HKEY='vb-history-v1';
 function loadHistory(){try{const l=JSON.parse(localStorage.getItem(HKEY));if(Array.isArray(l))return l.filter(r=>r&&Array.isArray(r.sets)&&Array.isArray(r.scores)).slice(0,10)}catch(e){}return []}
 let HISTORY=loadHistory();
@@ -1458,7 +1490,7 @@ function findMVP(w){
   return all.sort((x,y)=>points(y.s)-points(x.s)||miss(x.s)-miss(y.s)||(x.a.team!==w)-(y.a.team!==w))[0];
 }
 function finishMatch(w){
-  G.phase='over';clearUI();msg('');$('cele').hidden=true;$('note').hidden=true;hud();
+  clearMatch();G.phase='over';clearUI();msg('');$('cele').hidden=true;$('note').hidden=true;hud();
   const {a,s}=findMVP(w);
   G.result={w,sets:G.sets.slice(),scores:G.setScores.slice(),names:NAMES.slice(),
     mvp:{name:a.d.name+(a.d.given?' '+a.d.given:''),num:a.d.num,pos:a.d.pos,team:a.team,pts:points(s),kill:s.kill,bpt:s.bpt,ace:s.ace}};
@@ -1519,10 +1551,10 @@ function point(win,why){
   if(target===15&&G.setNo===G.best&&!G.changed&&Math.max(...sc)===8){G.changed=true;after(1.2,()=>msg('8点 コートチェンジ','試作版では画面の向きは変えません'))}
   if(Math.max(...sc)>=target&&Math.abs(sc[0]-sc[1])>=2){
     const w=sc[0]>sc[1]?0:1;G.sets[w]++;G.setScores.push(sc.slice());
-    if(G.sets[w]>=G.need){after(2,()=>finishMatch(w));return}
-    after(2,newSet);return;
+    if(G.sets[w]>=G.need){saveMatch('finish');after(2,()=>finishMatch(w));return}
+    saveMatch('newset');after(2,newSet);return;
   }
-  after(2.2,()=>{cpuTimeout();cpuSubs();nextRally()});
+  saveMatch();after(2.2,()=>{cpuTimeout();returnReliefs();cpuTactics();cpuSubs();nextRally()});
 }
 // ---- 交代 ----
 function doSub(T,outA,inA,title='⇄ 選手交代'){
@@ -1566,6 +1598,17 @@ function returnReliefs(){
 // リベロ同士の交代は回数に数えない
 const liberoBench=(T)=>T.actors.filter(a=>a.d.pos==='L'&&a!==T.libero&&!T.order.includes(a));
 function swapLibero(T,b){const a=T.libero;T.libero=b;b.place(a.pos.x,a.pos.z);addNote(T.t,'⇄ リベロ交代 '+NAMES[T.t],`OUT ${who(a)}　→　IN ${who(b)}`)}
+// 相手の作戦: 2枚替え(1往復)、リリーフサーバーとリリーフレシーバー(各セット1回)。1ラリーに1つまで
+function cpuTactics(){
+  const T=G.teams[1],target=(G.best>1&&G.setNo===G.best)?15:G.pts,top=Math.max(...G.score);
+  const ok=(l)=>l.slice().sort((a,b)=>a.unwell-b.unwell||a.tired-b.tired||b.st-a.st)[0];
+  if(T.used.srv<1&&top>=target*.6){const o=reliefServerOut(T),i=o&&o.d.style!=='BS'&&ok(benchOf(T).filter(b=>fresh(T,b)));
+    if(i&&subLeft(T)>=2){relief(T,'server',o,i);T.used.srv++;return}}
+  if(T.used.rcv<1&&top>=target*.45){const o=reliefRcvOuts(T)[0],i=o&&ok(reliefRcvIns(T).filter(b=>!b.unwell));
+    if(i&&subLeft(T)>=2){relief(T,'rcv',o,i);T.used.rcv++;return}}
+  if(T.used.dbl<2&&(T.used.dbl===1||top>=target*.3)){const d=doubleSwitch(T);
+    if(d&&d.ops.length&&d.ss.length&&subLeft(T)>=2){runDouble(T,d,ok(d.ops),ok(d.ss));T.used.dbl++}}
+}
 // AIの交代: 疲労、終盤のクローザー、劣勢時のムードメーカー
 function cpuSubs(){const T=G.teams[1],behind=G.score[0]-G.score[1],late=Math.max(...G.score)>=20;
   if(T.libero.tired){const b=liberoBench(T).find(b=>b.st>T.libero.st);if(b)swapLibero(T,b)}
@@ -1637,10 +1680,10 @@ function howto(){
       'クイックが使えるのは、セッターがトスを上げる時だけです。トスが0〜3の選手でも、ボールは自分のコートに上がります。',
       '平行のトスには、ミドルのブロックが遅れて、間が空き高さも下がります。スピードスターは追いつきやすいです。','タイムアウトを取ると、全選手の体力が20回復します(1セットに2回)。相手もタイムアウトを取ります。','体力が落ちた選手をベンチに下げて休ませると、1ラリーにつき5回復します。','ジャンプや連打で体力が減り、30を下回ると全スキルが5下がります。味方に疲れた選手がいると「メニュー」ボタンに！が付きます。'),
     sec('メンバーと調子','1チーム20人から出場する14人を選び、スタメン7人(コート6人とリベロ)を決めます。第2セットからは14人の中で組み直せます。','試合ごとに6人が不調になり、全能力が3下がります。不調の選手には能力アップが効きません。'),
-    sec('プレースタイル',...Object.values(STYLES).map(([n,t])=>n+': '+t),'プレースタイルは選手ごとに決まっていて、変更できません。'),
+    sec('プレースタイル',...Object.values(STYLES).map(([n,t])=>n+': '+t),'ブースター、ムードメーカー、クローザーの効果は重なりません(何人いても+3)。','プレースタイルは選手ごとに決まっていて、変更できません。'),
     sec('試合中のメニュー','右上の「☰ メニュー」で、スタッツ、体力・調子、交代とタイムアウト、相手の情報、設定を見られます。開いている間は試合が止まります。'),
     sec('選手の能力','8項目を0〜10で設定します。合計は40までです。','各レベルの説明は、選手の編集画面に表示されます。','相手の能力は「相手の強さ」で、よわい3、ふつう6、つよい8、とてもつよい10になります。相手のリベロはレシーブが2高くなり、「とてもつよい」では15になります。'),
-    sec('保存と音','チーム名、選手、通算記録は、この端末のブラウザに保存されます。','ホーム画面では音楽、サーブ前は手拍子、得点後は短い音楽が流れます。ホーム画面の音楽は、画面を一度タップすると始まります。「音」ボタンでまとめて消せます。','音が出ないときは、iPhoneの消音モードと「音」の設定を確認してください。'));
+    sec('保存と音','チーム名、選手、通算記録、過去の結果は、この端末のブラウザに保存されます。','試合の途中でやめても、ホーム画面の「中断した試合を再開」から、そのラリーの最初に戻って続けられます。','ホーム画面では音楽、サーブ前は手拍子、得点後は短い音楽が流れます。ホーム画面の音楽は、画面を一度タップすると始まります。「音」ボタンでまとめて消せます。','音が出ないときは、iPhoneの消音モードと「音」の設定を確認してください。'));
   sheet.hidden=false;sheet.scrollTop=0;
 }
 // ---- メニューと選手登録 ----
@@ -1657,6 +1700,8 @@ function menu(){
     btn('遊び方を見る',howto,'wide'),
     btn(!Crowd.tapped?'♪ タップで音楽を流す':soundOn?'音 ON':'音 OFF',(ev)=>{if(Crowd.tapped)soundOn=!soundOn;ev.target.textContent=soundOn?'音 ON':'音 OFF'},'wide'),
     btn(tagsOn?'選手の名字表示 ON':'選手の名字表示 OFF',()=>{toggleTags();draw()},'wide'),
+    ...(()=>{const m=loadMatch();return m?[btn(`▶ 中断した試合を再開\n${m.next==='finish'?'結果を見る':m.next==='newset'?`第${m.setNo+1}セットから`:`第${m.setNo}セット ${m.score[0]}-${m.score[1]}`}`,()=>{unlockAudio();resumeMatch()},'go start resume'),
+      h('p',{className:'note',textContent:'新しい試合を始めると、この中断した試合は消えます。'})]:[]})(),
     lab('操作モード'),seg([['std','基本(指示)'],['fp','一人称(開発中)']],G.mode,k=>G.mode=k),
     fp()?h('div',{},who,h('p',{className:'note',textContent:'試合が始まると横画面になります。スマホを横に持ってください。左下で移動、右下でレシーブ・ジャンプ・ブロック。'})):null,
     lab('相手の強さ'),seg(LEVELS,G.level,k=>G.level=k,'four'),h('p',{className:'note',textContent:`相手の全スキルが${G.level}になります(リベロのレシーブは${libRcv(G.level)})`}),
@@ -1773,7 +1818,7 @@ function tagMark(){
     e.hidden=!on});
 }
 function buffMark(){const e=$('buff'),show=G.phase==='ready'&&sheet.hidden;
-  const list=show?G.teams.map(T=>effectsOf(T).filter(x=>x[0]!=='CL').map(x=>`${STYLES[x[0]][0]} 全能力+${x[1]}`)):[[],[]];
+  const list=show?G.teams.map(T=>{const e=effectsOf(T).filter(x=>x[0]!=='CL');return e.length?[`${e.map(x=>STYLES[x[0]][0]).join('・')} 全能力+3`]:[]}):[[],[]];
   const key=list.map(l=>l.join()).join('|');if(e.dataset.k===key)return;e.dataset.k=key;
   e.replaceChildren(...list.map((l,i)=>h('div',{className:'bf t'+i},...l.map(x=>h('span',{textContent:'▲ '+x})))));e.hidden=!list.flat().length}
 function render(dt){

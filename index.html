@@ -1793,48 +1793,62 @@ function blockContact(pre,list){
           outer:(a.pos.x===lo&&hs<0&&dx<-.04)||(a.pos.x===hi&&hs>0&&dx>.04),center:Math.abs(cx-a.pos.x)<.09}}}
   return best;
 }
+// ブロックの跳ね返り。手を1枚の板として、当たった場所の面の向きと、球の勢いに対する手首の押し負けから反射を計算する
+//  s: 打った側の向き / bs: ブロック力 / perfect: ぴったりのタイミング(手が前に出て、内側を向き、固い)
+function blockBounce(hit,s,bs,perfect){
+  const v=hit.vel,sp=v.length(),hw=.07+hit.c.a.pw(BLK)*.006,depth=hit.top-hit.cy; // depth: 指先から下へどれだけか
+  const jitter=()=>(Math.random()+Math.random()+Math.random()-1.5)*.16; // 手の向きの人間らしいばらつき(ラジアン)
+  const stiff=bs*(perfect?1.3:1)+(hit.n-1)*1.5;
+  const give=clamp((sp-(17+stiff))/18,0,1); // 手首が押し込まれる度合い
+  const tip=clamp((BR-depth)/(BR*2),0,.95); // 指先に当たるほど大きい
+  const over=clamp((Math.abs(hit.dx)-hw)/BR,0,.97),dir=Math.sign(hit.dx)||1; // 手の外側の縁
+  if(!perfect&&depth>.38&&over===0&&Math.random()*.3+.05>bs*.024)return {out:V(v.x*.03,-1,-s*.3),suck:true,give,edge:false}; // 腕とネットの間に落ちる
+  // 面の向き: pitch(正=前に倒して押さえる) と yaw(コート中央を向く)
+  const pitch=-.3+(bs-6)*.035+(perfect?.32:0)-give*(.55+tip*.9)+jitter();
+  const yaw=(bs-8)*.018+(perfect?.16:0)+jitter();
+  const inward=-(Math.sign(hit.cx)||0);
+  const n=V(inward*Math.sin(yaw)+hit.dx/hw*.12,-Math.sin(pitch),s*Math.cos(pitch)).normalize();
+  if(over>0){const th=Math.asin(over);n.multiplyScalar(Math.cos(th)).add(V(dir*Math.sin(th),0,0)).normalize()}
+  if(tip>0){const th=Math.asin(tip);n.multiplyScalar(Math.cos(th)).add(V(0,Math.sin(th),0)).normalize()}
+  const vn=Math.min(0,v.dot(n)),e=(perfect?.4:.35)-give*.15;
+  // 手の「重さ」の比。1に近いほど壁のように跳ね返し、小さいと球が手を押しのけて抜ける
+  const mu=clamp(.76+(stiff-12)*.03-give*.35-tip*.3-over*.2+jitter()*.6,.25,.95);
+  const tan=v.clone().addScaledVector(n,-v.dot(n)).multiplyScalar(.45); // 摩擦と手の吸収で接線方向は減る
+  const out=tan.addScaledVector(n,vn*(1-(1+e)*mu));
+  out.y+=(1-mu)*sp*(.15+tip*.3); // 抜ける球は手のひらに沿って上へ逃げる
+  if(over>0)out.x+=dir*over*sp*.22; // 手の外側の縁をかすめると横へ飛ぶ
+  if(out.length()>17)out.setLength(17);
+  return {out,suck:false,give,edge:over>0};
+}
 function blockTouch(att,hit,speed){
   const {T}=att,s=sideSign(T.t),a=hit.c.a,bs=a.pw(BLK),as_=att.o.c.a.pw(SPK),v=hit.vel,sp=v.length();
-  let out,kind,back=false;
-  const wall=a.d.style==='WB',keep=wall&&Math.random()<.6; // ウォールブロッカーは弾かれにくい
-  // 手の硬さ: ブロック力と、打った側のパワーの差
-  const hardness=bs*.75; // ブロックの硬さ
-  const power=hardness*.09-as_*.08+.15+(hit.n-1)*.1+(hit.top-hit.cy)*.5+rnd(-.18,.18);
-  if(hit.center&&bs<=4&&hit.cy<hit.top-.2&&Math.random()<.3){kind='吸い込み';out=V(rnd(-.3,.3),-1,-s*.25)}
-  else if(hit.outer&&!keep&&Math.random()>hardness*.07+.22){kind='ブロックの外側!';const u=Math.random(),dir=Math.sign(hit.dx)||1;
-    if(u<.55)out=V(v.x*.4+dir*sp*rnd(.3,.55),rnd(1,3.5),v.z*rnd(.12,.45)); // 横へ
-    else if(u<.8)out=V(v.x*.35+dir*rnd(1.5,4),rnd(4.5,7),v.z*rnd(.35,.6)); // 斜め後ろへ高く
-    else out=V(v.x*.6+dir*rnd(.5,2),rnd(1.5,3),v.z*rnd(.55,.75))} // 鋭くかすめて奥へ
-  else if(power>.5){kind='シャット!';back=true;out=V(v.x*.25+hit.dx*5,-Math.max(5,sp)*rnd(.22,.4),s*Math.max(8,sp)*rnd(.18,.36))}
-  else if(power>.06||keep){kind='ワンタッチ!';const tip=hit.cy>hit.top-.07;
-    if(tip&&!keep&&Math.random()<.2)out=V(v.x*.5+rnd(-1,1),rnd(3.5,6),v.z*rnd(.4,.62)); // 指先に当たり、エンドラインの方へ伸びる
-    else out=V(v.x*.4+rnd(-1.5,1.5),tip?rnd(3.5,5.5):rnd(2,4),v.z*rnd(.15,.4))}
-  else{kind='手をはじかれた!'; // 横か後ろへ弾き飛ばす
-    const u=Math.random();
-    if(u<.18)out=V(rnd(-2,2),rnd(8,10.5),v.z*rnd(.08,.22)); // ふわりと高く上がる
-    else if(u<.34)out=V((Math.sign(hit.cx)||1)*rnd(2.5,5),rnd(3,5),v.z*rnd(.4,.6)); // サイドの後方へ
-    else if(Math.abs(hit.cx)>1.2||Math.random()<.45){const side=Math.abs(hit.cx)>.6?Math.sign(hit.cx):(Math.random()<.5?1:-1);out=V(side*rnd(4,9),rnd(2.5,4.5),v.z*rnd(.1,.35))}
-    else out=V(rnd(-2.5,2.5),rnd(5.5,7.5),-s*rnd(6.5,11.5))}
-  const perfect=!!att.plan.perfect;let aimed=null;
-  if(perfect&&att.strong&&Math.random()<.5){ // 強打はぴったりでも半分は大きく弾かれる
-    kind='強打に弾かれた!';back=false;const u=Math.random(),dir=Math.sign(hit.cx)||(Math.random()<.5?1:-1);
-    aimed={to:u<.6?V(rnd(-6.5,6.5),.2,-s*rnd(10,13.5)):V(dir*rnd(6,8.5),.2,-s*rnd(2,8)),t:rnd(1.3,1.8)}
-  }else if(perfect){ // ぴったりのブロック: ブロックアウトされず、ワンタッチで自コートに残る
-    if(kind!=='シャット!'){kind='ナイスワンタッチ!';back=false;aimed={to:at(1-T.t,rnd(-2.8,2.8),rnd(2.2,5.5),.9),t:rnd(1.3,1.6)}}
-  }
-  if(aimed)out=aim(V(hit.cx,Math.max(hit.cy,NETH+BR),(back?s:-s)*.08),aimed.to,aimed.t);
+  // ---- 当たった手の向きと硬さから、跳ね返る方向を物理演算で求める(結果の割合は決め打ちしない) ----
+  const wall=a.d.style==='WB',perfect=!!att.plan.perfect;
+  const b=blockBounce(hit,s,bs*(wall?1.35:1),perfect);
+  let out=b.out,kind=null,back=false;
+  const at_=()=>V(hit.cx,Math.max(hit.cy,NETH+BR),(out.z*s>0?s:-s)*.08);
+  const fate=()=>{const l=simulate(at_(),out).land,n=nearLine(l);
+    return {side:l.z>=0?0:1,isOut:n?!n.inside:Math.abs(l.x)>4.5+BR||Math.abs(l.z)>9+BR}};
+  let f=fate();
+  // ぴったりのブロックは、強打でなければ手を内側に向けてコート内に残す
+  if(perfect&&!att.strong&&f.isOut){out=aim(at_(),at(1-T.t,rnd(-2.8,2.8),rnd(2.2,5.5),.9),rnd(1.3,1.6));f=fate()}
+  if(b.suck)kind='吸い込み';
+  else if(perfect&&att.strong&&(f.isOut||b.give>.5))kind='強打に弾かれた!';
+  else if(f.isOut)kind=b.edge?'ブロックの外側!':'手をはじかれた!';
+  else if(f.side===T.t){kind='シャット!';back=true}
+  else kind=perfect?'ナイスワンタッチ!':'ワンタッチ!';
   if(!perfect&&att.o.c.a.d.style==='TE'&&Math.random()<.35){kind='テクニシャン! ブロックアウト';back=false;out=V((hit.cx>=0?1:-1)*rnd(9,12),rnd(2,3.5),-s*rnd(.5,2));styleFx(att.o.c.a,true)}
-  if(keep&&(hit.outer||power<=.12))styleFx(a);
   if(att.rm&&a.T.court.some(c=>c.a===att.rm))styleFx(att.rm);
-  const from=V(hit.cx,Math.max(hit.cy,NETH+BR),(back?s:-s)*.08);
+  const from=at_();
   G.kinds=G.kinds||{};G.kinds[kind]=(G.kinds[kind]||0)+1;
-  const spin=aimed?V():V(rnd(-25,25),rnd(-15,15),rnd(-25,25)),sim=simulate(from,out,spin);
+  const spin=V(),sim=simulate(from,out,spin);
   const l=sim.land,side=l.z>=0?0:1,n=nearLine(l),isOut=n?!n.inside:Math.abs(l.x)>4.5+BR||Math.abs(l.z)>9+BR;
   G.rally.block=a;if(G.tut)G.tut.touched=true;sfx('block');msg(kind,a.d.num+' '+a.d.name);
   const inText=side===T.t?'ブロック決定':kind==='吸い込み'?'吸い込み':'ワンタッチ決定';
   const dead=isOut?{win:T.t,text:'ブロックアウト'}:{win:1-side,text:inText};
   if(n&&1-side!==T.t)dead.line={name:n.line,inside:n.inside,inWin:1-side,outWin:T.t,inText,outText:'ブロックアウト'};
-  incoming({from,v:out,spin,wob:0,hitter:1-side,dead,touch:true,chase:!!aimed||!back,hard:aimed?0:back?.85:.15,chance:!!aimed?.chance,rebound:!!aimed?.rebound,noDrift:!!aimed});
+  if(wall&&!isOut)styleFx(a);
+  incoming({from,v:out,spin,wob:0,hitter:1-side,dead,touch:true,chase:!back,hard:back?.85:clamp((out.length()-9)/18,0,1)});
 }
 let celeTimer;
 // 10打数以上で決定率20%未満: 体力の減りが3→5。20%を超えたら戻る
@@ -2158,7 +2172,7 @@ const HOWTO=()=>[
   ['守備',[
     ['レシーブ',[['サイン','相手サーブ前にクイックやレフトを読み、「レシーブ開始」。'],['タップ','黄色い輪の選手にボールが届く瞬間にタップ。早すぎ・遅すぎははじきます。'],['パス','A=定位置 / B=アタックライン内 / C=クイックや平行は使えない。']]],
     ['連打とカバー',[['連打!','守備範囲の外の球。3回以上の連打で速くなり、追いつけば拾います(体力-3)。'],['カバー','はじいた球は味方が追います。連打でつなぎます。強い球は遠くへ飛びます。'],['チャンスボール','連打でつないだ次の球は、高く返球します。受ける側はコンビが選べます。'],['反応','体の上や横を通る球にも反応します。セッターはサーブレシーブをしません。'],['限界','1列目の観客席より遠い球は、どちらのチームも拾えません。']]],
-    ['ブロック',[['マーク','トスが上がる前に、打ちそうな相手をタップ。'],['ジャンプ','打つ直前に、もう一度タップ。'],['ぴったり','ブロックアウトされず、ワンタッチでコートに残ります(シャットになることも)。ただし相手の強打は、50%で大きく弾かれます。']]],
+    ['ブロック',[['マーク','トスが上がる前に、打ちそうな相手をタップ。'],['ジャンプ','打つ直前に、もう一度タップ。'],['当たり方','結果は確率ではなく物理演算です。球の速さと角度、手のどこに当たったか、ブロック力で決まります。指先や手の外側は弾かれやすくなります。'],['ぴったり','ブロックアウトされず、ワンタッチでコートに残ります(シャットになることも)。ただし相手の強打は、球の勢いと当たり方しだいで大きく弾かれます。']]],
     ['ブロックの付き方(両チーム共通)',[['Aパス','平行トスは、マークなしだとほぼ追いつきません。マークしていても、クイックを見てから飛ぶので遅れて低くなります。それ以外は間に合います。'],['Bパス','平行トスをマークしていないと、遅れ気味で2枚の間が空きます。それ以外はきれいに2枚。'],['Cパス','マークに関係なく3枚。'],['Aセミ','レフトをマークしていないと、Aセミへのブロックは1枚。'],['1人時間差','ミドルをマークしていないと、Aクイックのタイミングでミドルが跳んでしまいノーブロック。'],['コンビ','マーク(読み)した選手にトスが上がらないと、ブロックは1枚。'],['スピードスター','ミドルなら平行トスに間に合いやすいです。マークしていれば、Aパスでもきれいに2枚。']]]]],
   ['チーム',[
     ['メンバー',[['登録','1チーム20人から14人を選び、スタメン7人(6人+リベロ)。第2セットからは組み直せます。'],['不調','毎試合6人。全能力-3で、能力アップも効きません。']]],

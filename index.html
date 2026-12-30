@@ -2082,7 +2082,10 @@ function blockTouch(att,hit,speed){
 // 吸い込み: 腕とネットの間に落ちる。50%は拾えない、45%は拾える、5%はタッチネット(吸い込んだ側の反則)
 function suckIn(att,hit,from){
   const {T}=att,D=G.teams[1-T.t],s=sideSign(T.t),a=hit.c.a,r=Math.random();
-  const to=V(clamp(from.x+rnd(-.3,.3),-4.3,4.3),.7,-s*rnd(.45,.9)),dur=.75;
+  // 球は、跳んだ選手とネットの間に落ちる。拾えない吸い込みは一気に床まで
+  const miss=r>=.05&&r<.55,gapD=.22,dur=miss?.34:.6;
+  if(Math.abs(a.pos.z)<.5)a.travel(V(a.pos.x,0,-s*.5),.12); // 体とネットの間をあける
+  const to=V(clamp(a.pos.x+clamp(from.x-a.pos.x,-.22,.22),-4.4,4.4),miss?BR+.01:.55,-s*gapD);
   clearUI();G.rally.block=a;G.rally.live=false;sfx('block');if(att.rm&&a.T.court.some(x=>x.a===att.rm))styleFx(att.rm);
   G.kinds=G.kinds||{};G.kinds['吸い込み']=(G.kinds['吸い込み']||0)+1;
   msg('吸い込み!',a.d.num+' '+a.d.name);
@@ -2090,9 +2093,10 @@ function suckIn(att,hit,from){
   if(r<.05){G.kinds.touchNet=(G.kinds.touchNet||0)+1;
     fly(from,v,V(),0,[{t:.25,fn:()=>{G.rally.fault='タッチネット';G.rally.atk=null;G.rally.block=null;msg('タッチネット!',a.d.num+' '+a.d.name);point(T.t,'ネットにふれた')}}]);return}
   const others=D.court.filter(c=>c.a!==a),near=(c)=>Math.hypot(c.a.pos.x-to.x,c.a.pos.z-to.z);
-  if(r<.55||!others.length){fly(from,v,V(),0,[{t:dur,fn:()=>point(T.t,'吸い込み')}]);return}
+  if(miss||!others.length){fly(from,v,V(),0,[{t:dur,fn:()=>point(T.t,'吸い込み')}]);return}
   const cv=others.sort((x,y)=>near(x)-near(y))[0];
-  cv.a.tire();cv.a.travel(V(to.x,0,to.z-s*.45),dur*.8/BK());cv.a.pose='ready';G.recvA=D.t===0?cv.a:null;
+  cv.a.tire();cv.a.travel(V(to.x+(cv.a.pos.x<to.x?-.55:.55),0,-s*.6),dur*.8/BK()); // 跳んだ選手の脇から手を伸ばす
+  cv.a.pose='ready';G.recvA=D.t===0?cv.a:null;
   fly(from,v,V(),0,[{t:dur,fn:()=>{G.kinds.suckUp=(G.kinds.suckUp||0)+1;cv.a.pose='slide';pass(D,cv,ball.position.clone(),'C',false,true)}}]);
 }
 function feintStuff(att,c,cross){

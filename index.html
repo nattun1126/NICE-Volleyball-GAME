@@ -308,6 +308,7 @@ button.start.resume{white-space:pre-line;font-size:18px;line-height:1.5;letter-s
 @keyframes inl{from{opacity:0;translate:-110% 0}to{opacity:1;translate:0 0}}
 @keyframes inr{from{opacity:0;translate:110% 0}to{opacity:1;translate:0 0}}
 .seg.clubs{flex-wrap:wrap}.seg.clubs button{flex:1 1 30%;font-size:12px}.seg.rot button{font-size:13px;padding:7px 0}
+body.eco .home::before,body.eco .home svg,body.eco .home h1,body.eco .home i,body.eco .sheet button.start.go,body.eco .res .fx i{animation:none}
 </style>
 <div id="app"><div id="tags" hidden></div><div id="score" hidden></div><div id="msg"></div><div id="tut" hidden></div><div id="marks"></div><div id="ring" hidden></div><div id="pow" hidden><i></i></div><div id="fb"></div><div id="cele" hidden></div><div id="sp" hidden></div><div id="spchip" hidden></div><div id="judge" hidden></div><div id="grade" hidden></div><div id="note" hidden></div><div id="info" hidden></div><div id="buff" hidden></div><div id="renda" hidden>連打！</div><div id="tools" hidden></div><div id="stick" hidden><i></i></div><button id="act" type="button" class="go" hidden></button><div id="dock"></div><div id="to" hidden></div><div id="sheet" class="sheet" hidden></div></div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
@@ -541,7 +542,12 @@ const NETH=2.43,BR=0.105,TS=0.884;
 const BK=()=>G.soft?.7:1; // ソフトバレーはボールの速さ70% // ネット高(仮)・ボール半径21cm・時間スケール
 const app=document.getElementById('app');
 const renderer=new THREE.WebGLRenderer({antialias:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio,2));app.prepend(renderer.domElement);
+app.prepend(renderer.domElement);
+// 電池の節約: 描く細かさを抑える(省エネモードはさらに下げる)
+let eco=false;try{eco=localStorage.getItem('vb-eco-v1')==='on'}catch(e){}
+function applyEco(){renderer.setPixelRatio(Math.min(devicePixelRatio,eco?1.1:1.5));document.body.classList.toggle('eco',eco)}
+applyEco();
+const toggleEco=()=>{eco=!eco;try{localStorage.setItem('vb-eco-v1',eco?'on':'off')}catch(e){}applyEco();dispatchEvent(new Event('resize'))};
 const scene=new THREE.Scene();scene.background=new THREE.Color('#0b1420');
 const camera=new THREE.PerspectiveCamera(45,1,0.1,200);
 scene.add(new THREE.HemisphereLight(0xffffff,0x52606e,2.1));
@@ -2488,6 +2494,7 @@ function settings(){
     btn(bgmOn?'得点後の音楽 ON':'得点後の音楽 OFF',()=>{toggleBgm();settings()},'wide'),
     btn(clapOn?'サーブ前の手拍子 ON':'サーブ前の手拍子 OFF',()=>{toggleClap();settings()},'wide'),
     btn(tagsOn?'選手の名字表示 ON':'選手の名字表示 OFF',()=>{toggleTags();settings()},'wide'),
+    btn(eco?'省エネモード ON(30コマ・画質ひかえめ)':'省エネモード OFF',()=>{toggleEco();settings()},'wide'),
     ...courtFields(settings),
     h('h2',{textContent:'ユニフォームの色'}),h('p',{className:'note',textContent:'次の試合(再開した試合を含む)から反映されます。同じチームのリベロと同じ色は選べません。対戦する2チームが同じ色のときは、相手が別の色になります。'}),...CLUB_IDS.map(uniField));
   sheet.hidden=false;sheet.scrollTop=y;
@@ -2757,7 +2764,15 @@ function render(dt){
   tagMark();
 }
 let last=performance.now();
-renderer.setAnimationLoop((now)=>{const dt=Math.min(.05,(now-last)/1000);last=now;if(G.manual)return;step(dt);render(dt)});
+// 画面の更新は最大60回/秒(120Hzの端末でも)。止まっている場面と省エネは30回/秒
+renderer.setAnimationLoop((now)=>{
+  const busy=G.phase==='rally'||!!G.flight||!!G.input||!!G.vid,fps=eco||!busy?30:60;
+  if(now-last<1000/fps-3)return;
+  const dt=Math.min(.05,(now-last)/1000);last=now;if(G.manual)return;step(dt);
+  if(!sheet.hidden&&(G.phase==='menu'||G.phase==='select')){if(!G.drawn){render(dt);G.drawn=true}crowdUpdate(dt,G.phase);return} // 画面が隠れている間は3Dを描かない
+  G.drawn=false;render(dt)});
+// 裏に回したら音も止める
+document.addEventListener('visibilitychange',()=>{if(!AC)return;if(document.hidden)AC.suspend();else AC.resume()});
 menu();
 </script>
 

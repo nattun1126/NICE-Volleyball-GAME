@@ -357,7 +357,7 @@ button.trteam{display:flex;align-items:center;gap:4px}button.trteam span{flex:1}
 .sheet:has(>.home) select{background:#fff;color:#14213d;border:1.5px solid #b9cbeb;border-radius:8px;padding:8px;width:100%;margin-top:6px}
 .sheet:has(>.home) details summary{background:#fff;border:1px solid #d3e0f6}
 .sheet:has(>.home) .hist>div{color:#fff}
-.sheet:has(>.home) .helps{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
+.sheet:has(>.home) .helps{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:2px 0 6px}
 .sw button,.sw button.on{color:#fff;text-shadow:0 1px 3px #000}
 </style>
 <div id="app"><div id="tags" hidden></div><div id="score" hidden></div><div id="msg"></div><div id="tut" hidden></div><div id="marks"></div><div id="ring" hidden></div><div id="pow" hidden><i></i></div><div id="fb"></div><div id="cele" hidden></div><div id="sp" hidden></div><div id="spchip" hidden></div><div id="judge" hidden></div><div id="grade" hidden></div><div id="note" hidden></div><div id="info" hidden></div><div id="buff" hidden></div><div id="renda" hidden>連打！</div><div id="tools" hidden></div><div id="stick" hidden><i></i></div><button id="act" type="button" class="go" hidden></button><div id="dock"></div><div id="to" hidden></div><div id="sheet" class="sheet" hidden></div></div>
@@ -2656,8 +2656,8 @@ function menu(){
       m?btn(`▶ 中断した試合を再開\n${m.next==='finish'?'結果を見る':m.next==='newset'?`第${m.setNo+1}セットから`:`第${m.setNo}セット ${m.score[0]}-${m.score[1]}`}`,()=>{unlockAudio();resumeMatch()},'go start resume'):null,
       m&&HOMETAB==='quick'?h('p',{className:'note center',textContent:'新しい試合を始めると、この中断した試合は消えます。'}):null,
       h('nav',{className:'htabs'},...HOMETABS.map(([k,i,l])=>btn(`${i}\n${l}`,()=>{HOMETAB=k;sheet.scrollTop=0;draw()},k===HOMETAB?'on':''))),
-      ...body,
       h('div',{className:'helps'},btn('🎓 チュートリアル',tutMenu),btn('📖 遊び方',()=>howto())),
+      ...body,
       ].filter(Boolean));sheet.scrollTop=y};
   sheet.scrollTop=0;draw();sheet.hidden=false;
 }

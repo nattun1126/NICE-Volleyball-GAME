@@ -1986,14 +1986,11 @@ function spike(att){
   else {const sk=atk.pw(SPK);speed=(7+sk*1.35+power*(1+sk*.75))*(.65+q*.35)*(.7+.3*(att.slow??1))*weak;const dist=hp.distanceTo(to);spin=topspin(hp,to,3+power*7);
     const r=aimOver(hp,to,Math.max(.3,dist/speed),spin,.04,q>.35?16:3);v=r.v;speed=dist/r.T;if(corner){msg('ロールショット');G.kinds=G.kinds||{};G.kinds['corner'+T.t]=(G.kinds['corner'+T.t]||0)+1}}
   // ブロック判定: ネット通過点と両手の位置から接触を調べる
-  const pre=simulate(hp,v,spin);
+  let pre=simulate(hp,v,spin);
   if(fp()&&D.t===0){const mc=D.court.find(c=>c.a===G.me);if(mc&&mc.front&&mc.role!=='L'&&G.me.jt>0&&G.me.jt<G.me.jd){att.plan=att.plan||{list:[]};if(!att.plan.list.includes(mc))att.plan.list.push(mc)}}
   if(pre.crossT!==null&&att.plan&&!feint&&!soft&&Math.abs(pre.cross.x)<5){
     let hit=blockContact(pre,att.plan.list);
-    // 打点がブロックの手より高いほど、ロールショットは上から抜ける
-    if(hit&&corner&&Math.random()<clamp(.5+(hp.y-hit.top)*1.6,0,.95)){
-      const r=aimOver(hp,to,Math.max(.3,hp.distanceTo(to)/speed),spin,hit.top+.06-NETH,22),p2=simulate(hp,r.v,spin);
-      if(!blockContact(p2,att.plan.list)){v=r.v;speed=hp.distanceTo(to)/r.T;hit=null;msg('ブロックの上から!');G.kinds=G.kinds||{};G.kinds.over=(G.kinds.over||0)+1}}
+    if(corner){const r=rollShot(hp,to,v,spin,speed,pre,att.plan.list);v=r.v;speed=r.speed;pre=r.pre;hit=r.hit}
     if(hit){after(pre.crossT/BK(),()=>blockTouch(att,hit,speed));fly(hp,v,spin,0,[]);return}
   }
   if(feint&&att.plan&&pre.crossT!==null&&(D.t===1||att.plan.did)){
@@ -2004,6 +2001,33 @@ function spike(att){
   if(feint){blocked=new Set(D.court.filter(c=>c.a.jt<c.a.jd));
     if(att.plan){if(D.t===1||att.plan.did)att.plan.list.forEach(c=>blocked.add(c));if(att.plan.fooled)blocked.add(att.plan.fooled)}}
   incoming({from:hp,v,spin,wob:0,hitter:T.t,feint,blocked,crush,by:atk,chase:feint||soft,hard:clamp((speed-9)/18,0,1),why:feint?'フェイント成功':soft?'軟打が決まった':corner?'ロールショット決定':'スパイク決定'});
+}
+// ロールショット: ブロックが跳んでいれば、60%で手に当たる軌道(跳ね返りは物理演算)、40%で手をかわす軌道にする
+function rollShot(hp,to,v,spin,speed,pre,list){
+  const t=pre.crossT,up=[];
+  for(const c of list){const a=c.a,at_=a.jt+t/BK();if(Math.abs(a.pos.z)>.95||at_<=0||at_>=a.jd)continue;
+    const u=at_/a.jd,top=2.45+4*a.jh*u*(1-u);if(top>NETH+.08)up.push({a,top})}
+  const res={v,speed,pre,hit:blockContact(pre,list)};
+  if(!up.length)return res; // 跳んでいるブロッカーがいない
+  const count=(k)=>{G.kinds=G.kinds||{};G.kinds[k]=(G.kinds[k]||0)+1};
+  if(Math.random()<.6){
+    if(!res.hit){ // 一番近い手を通るように、打ち出しの向きを合わせる
+      const near=up.sort((p,q)=>Math.abs(p.a.pos.x-pre.cross.x)-Math.abs(q.a.pos.x-pre.cross.x))[0];
+      const side=pre.cross.x<near.a.pos.x?-1:1,P=V(near.a.pos.x+side*.19+rnd(-.05,.05),Math.max(NETH+.07,near.top-rnd(.05,.28)),0);
+      const w=P.clone().sub(hp).divideScalar(t);w.y+=4.9*t;let q=simulate(hp,w,spin);
+      for(let n=0;n<6&&q.crossT!==null;n++){w.addScaledVector(P.clone().sub(q.cross),1/q.crossT);q=simulate(hp,w,spin)}
+      const h=q.crossT!==null?blockContact(q,list):null;
+      if(h){res.v=w;res.pre=q;res.hit=h;res.speed=w.length()}}
+    if(res.hit)count('rollHit');
+  }else{
+    if(res.hit){const top=Math.max(...up.map(x=>x.top)),T0=Math.max(.3,hp.distanceTo(to)/speed);
+      for(const [lift,dx] of[[.08,0],[.25,0],[.45,0],[.25,-1],[.25,1],[.6,-1.8],[.6,1.8]]){
+        const aimAt=to.clone();aimAt.x=clamp(to.x+dx,-4.3,4.3);
+        const r=aimOver(hp,aimAt,T0,spin,top+lift-NETH,22),q=simulate(hp,r.v,spin);
+        if(q.crossT===null||!blockContact(q,list)){res.v=r.v;res.pre=q;res.hit=null;res.speed=hp.distanceTo(aimAt)/r.T;msg('ブロックをかわした!');break}}}
+    if(!res.hit)count('rollMiss');
+  }
+  return res;
 }
 // AIのコース選び: コート全体の候補から、レシーバーがいない所・ブロックを避ける所を選びやすくする
 function cpuAim(att,D,s){
@@ -2464,7 +2488,7 @@ const HOWTO=()=>[
   ['攻撃',[
     ['サーブ',[['狙う','相手コートをタップ。'],['打つ','動くバーを「タップで止める」。黄はクリティカル、赤はミス。'],['ネットイン','5%で白帯に当たり、前に落ちます。連打で間に合うことがあります。'],['種類','種類と打つ場所は、選手の編集画面で決めます。'],['ジャンプフローター','左右に加えて前後にも揺れます。急に落ちたり、ふわっと伸びたりします(大きい揺れほどまれ)。']]],
     ['トス',[['指示','打たせたい選手の札をタップ。水色の輪が目印。'],['評価','GOOD/やや乱れ/乱れ。乱れは50%で少しずれます。'],['クイック','セッターがトスを上げる時だけ使えます。'],['パイプ','後衛OHの中央からの速いバックアタック。A・Bパスで、セッターがトスする時だけ。'],['コンビ','サーブレシーブかチャンスボールがA・Bパスの時、3種類から選べます(相手サーブ前か、トス先を選ぶ時)。'],['Aセミ切り込み','BクイックとセッターのAセミの2択。レフトが走り込みます。'],['ブロード','ミドルがライトへ流れながら左足で踏み切ります。打たない時はおとりで、ライトはCセミ(後衛のOPはバックアタック)。'],['1人時間差','ミドルがひと呼吸ためて打ちます。'],['ライトバック','後衛オポジットの高いバックアタック。'],['Aパス','セッターはジャンプトス(体力-1)。'],['2本目','セッターが1本目を取ったら、リベロ(いなければ後衛のOH)がトスします。セッターは打ちません。']]],
-    ['スパイク',[['打つ','相手コートを長押しで狙い、指を離します。長いほど強打。'],['0〜20%','アタックラインの内側はフェイント、外側は軟打。ブロックに当たりません。'],['20〜30%','ロールショット。コースを狙う打ち方。ブロックに当たることがあります。'],['30〜80%','ノーマルスパイク。'],['80〜100%','強打。ボールが赤く光ります。'],['フェイントとブロック','ネット際のフェイントは、前に跳んだブロッカーがいると止められます(両チーム)。'],['フェイント','落ちる所にいちばん近い選手が拾いに行きます。ブロックに跳んだ選手も、近ければ着地してすぐタップ1回で飛びつけます。タップが遅いと間に合いません。'],['クイック','ゲージが速くたまります。'],['赤いボール','強打の印。レシーブされると元に戻ります。']]]]],
+    ['スパイク',[['打つ','相手コートを長押しで狙い、指を離します。長いほど強打。'],['0〜20%','アタックラインの内側はフェイント、外側は軟打。ブロックに当たりません。'],['20〜30%','ロールショット。コースを狙う打ち方。ブロックが跳んでいれば60%で手に当たり(跳ね返りは物理演算)、40%でかわします。'],['30〜80%','ノーマルスパイク。'],['80〜100%','強打。ボールが赤く光ります。'],['フェイントとブロック','ネット際のフェイントは、前に跳んだブロッカーがいると止められます(両チーム)。'],['フェイント','落ちる所にいちばん近い選手が拾いに行きます。ブロックに跳んだ選手も、近ければ着地してすぐタップ1回で飛びつけます。タップが遅いと間に合いません。'],['クイック','ゲージが速くたまります。'],['赤いボール','強打の印。レシーブされると元に戻ります。']]]]],
   ['守備',[
     ['レシーブ',[['サイン','相手サーブ前にクイックやレフトを読み、「レシーブ開始」。'],['タップ','黄色い輪の選手にボールが届く瞬間にタップ。早すぎ・遅すぎははじきます。押さないとレシーブしません(アウトやブロックアウトは見送れます)。'],['レシーブの能力','守備範囲の広さと、タップのシビアさが変わります。'],['サーブレシーブ','成功(A・Bパス)の目安は、レシーブ0で20%、5で40%、10で60%。タップが正確なら少し上がり、強いサーブほど下がります。'],['パス','A=定位置 / B=アタックライン内 / C=クイックや平行は使えない。']]],
     ['連打とカバー',[['守備範囲','範囲内の球は連打なしで届きます。タップのタイミングだけ合わせます。'],['連打!','範囲外の球。3回以上の連打で速くなり、追いつけば拾います(体力-3)。間に合わないこともあります。'],['カバー','はじいた球は味方が追います。連打でつなぎます。強い球は遠くへ飛びます。'],['チャンスボール','連打でつないだ次の球は、高く返球します。受ける側はコンビが選べます。連打でもタップでも、押せば必ずA・Bパスになります(押さないと落ちます)。'],['反応','体の上や横を通る球にも反応します。セッターはサーブレシーブをしません。'],['限界','1列目の観客席より遠い球は、どちらのチームも拾えません。']]],

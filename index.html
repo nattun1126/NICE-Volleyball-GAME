@@ -310,6 +310,25 @@ button.start.resume{white-space:pre-line;font-size:18px;line-height:1.5;letter-s
 .seg.clubs{flex-wrap:wrap}.seg.clubs button{flex:1 1 30%;font-size:12px}.seg.rot button{font-size:13px;padding:7px 0}
 body.eco .home::before,body.eco .home svg,body.eco .home h1,body.eco .home i,body.eco .sheet button.start.go,body.eco .res .fx i{animation:none}
 .reg{display:flex;gap:6px}.reg>button:first-child{flex:1;min-width:0}.reg>button:last-child{flex:none;width:76px;text-align:center}.reg.out>button:first-child{opacity:.5}
+.trbtn{border-color:#ffd23f}
+.reg>button.trcard{white-space:pre-line;text-align:left;font-size:12px;line-height:1.6}
+.trnum button{padding:8px 0;font-size:14px}
+.trdot{display:inline-block;width:10px;height:10px;border-radius:50%;border:1px solid #fff8;margin-right:5px;flex:none;vertical-align:-1px}
+.trnext{background:#14264a;border:2px solid #ffd23f;border-radius:14px;padding:10px 12px;margin:10px 0;text-align:center}
+.trnext>small{display:block;color:var(--mute);font-size:12px}.trnext>div{display:flex;justify-content:center;align-items:center;gap:6px;flex-wrap:wrap;margin:4px 0}.trnext .row>*{flex:1}
+.trnext i{font-style:italic;color:#ffd23f;font-weight:900;margin:0 4px}.trnext .start{margin:6px 0 0}
+.trchamp{text-align:center;border:3px solid #ffd23f;border-radius:16px;background:#14264a;padding:12px;margin:10px 0;display:flex;flex-direction:column;gap:4px}.trchamp small{color:#ffd23f;font-weight:900}.trchamp b{font-size:24px}
+.trtabs{margin:10px 0}
+.trtree{display:flex;gap:10px;overflow-x:auto;padding-bottom:8px;align-items:stretch;touch-action:pan-x pan-y}
+.trcol{flex:0 0 170px;display:flex;flex-direction:column}.trcol h3{margin:0 0 6px;font-size:13px;color:#ffd23f;text-align:center}.trcol>div{flex:1;display:flex;flex-direction:column;justify-content:space-around;gap:8px}
+.trm{background:#132440;border-radius:8px;padding:5px 7px;margin-bottom:6px}.trcol .trm{margin:0}
+.trm .ln{display:flex;align-items:center;font-size:12px;padding:2px 0;opacity:.75}.trm .ln span{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.trm .ln b{font-size:15px;min-width:14px;text-align:right}
+.trm .ln.win{opacity:1;font-weight:900;color:#ffd23f}.trm .ln.me span{text-decoration:underline}
+.trm small{display:block;font-size:10px;color:var(--mute);line-height:1.4}
+.sheet details{margin:6px 0}.sheet summary{padding:10px;background:#1d3050;border-radius:8px;font-weight:800;margin-bottom:6px}
+.sheet .tbl{max-height:none}
+button.trteam{display:flex;align-items:center;gap:4px}button.trteam span{flex:1}button.trteam small{color:var(--mute);font-size:11px}
+.sheet .trcs th,.sheet .trcs td{text-align:left}
 </style>
 <div id="app"><div id="tags" hidden></div><div id="score" hidden></div><div id="msg"></div><div id="tut" hidden></div><div id="marks"></div><div id="ring" hidden></div><div id="pow" hidden><i></i></div><div id="fb"></div><div id="cele" hidden></div><div id="sp" hidden></div><div id="spchip" hidden></div><div id="judge" hidden></div><div id="grade" hidden></div><div id="note" hidden></div><div id="info" hidden></div><div id="buff" hidden></div><div id="renda" hidden>連打！</div><div id="tools" hidden></div><div id="stick" hidden><i></i></div><button id="act" type="button" class="go" hidden></button><div id="dock"></div><div id="to" hidden></div><div id="sheet" class="sheet" hidden></div></div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
@@ -366,7 +385,7 @@ function load(){
   return d;
 }
 function save(){try{localStorage.setItem(KEY,JSON.stringify({v:1,teams:CLUBS}))}catch(e){}}
-let CLUBS=load(),ROSTER=[CLUBS[0],CLUBS[1]],ACT=[0,1]; // ROSTERは試合で使う2チーム、ACTはその番号
+let CLUBS=load(),ROSTER=[CLUBS[0],CLUBS[1]],ACT=[0,1],VT=null; // VT: 大会の試合で使うチーム(ACTは100,101) // ROSTERは試合で使う2チーム、ACTはその番号
 const NKEY='vb-names-v1';
 let CNAMES=['チーム青','チーム赤','チーム緑','チーム黄'],NAMES=[CNAMES[0],CNAMES[1]];
 const TKEY='vb-tags-v1';
@@ -410,7 +429,7 @@ let condSeq=[null,null];
 const shuffled=()=>Array.from({length:20},(_,i)=>[Math.random(),i]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
 const RKEY='vb-reg-v1';
 const okReg=(c,q)=>Array.isArray(q)&&q.length>=14&&q.length<=20&&new Set(q).size===q.length&&q.every(i=>CLUBS[c][i])&&Object.entries(SQUAD_NEED).every(([p,n])=>q.filter(i=>CLUBS[c][i].pos===p).length>=n);
-function regOf(c){try{const q=JSON.parse(localStorage.getItem(RKEY))[c];if(okReg(c,q))return q}catch(e){}return CLUBS[c].map((p,i)=>i)}
+function regOf(c){if(c>=100)return VT[c-100].reg;try{const q=JSON.parse(localStorage.getItem(RKEY))[c];if(okReg(c,q))return q}catch(e){}return CLUBS[c].map((p,i)=>i)}
 function saveReg(c,q){try{const o=JSON.parse(localStorage.getItem(RKEY))||{};o[c]=q;localStorage.setItem(RKEY,JSON.stringify(o))}catch(e){}}
 function dealCond(t){
   const k=ACT[t];if(!condSeq[t]||condSeq[t].club!==k)condSeq[t]={club:k,l:shuffled()};
@@ -458,7 +477,7 @@ function makeTeam(t,squad,st){
 }
 // ---- メンバー選択画面 ----
 const SQKEY='vb-squad-v1';
-const sqKey=()=>ACT[0]?SQKEY+'-'+ACT[0]:SQKEY;
+const sqKey=()=>ACT[0]>=100?trPicksKey(G.tm.tid):ACT[0]?SQKEY+'-'+ACT[0]:SQKEY;
 function loadPicks(){
   try{const s=JSON.parse(localStorage.getItem(sqKey()));
     if(s&&validSquad(s.squad)&&validStarters(s.st,s.squad))return s}catch(e){}
@@ -485,10 +504,10 @@ function squadScreen(picks){
     const groups=['S','OH','MB','OP','L'].map(pos=>h('div',{},h('h3',{className:'step',textContent:`${POS_NAME[pos]}(${SQUAD_NEED[pos]}人以上)`}),
       h('div',{className:'cards'},...ROSTER[0].map((p,i)=>p.pos!==pos||!reg.includes(i)?null:pcard(Object.assign({},p,{sk:condSk(0,i)}),{cond:condOf(0,i),sel:q.has(i),check:true,onclick:()=>{q.has(i)?q.delete(i):q.add(i);draw()}})))));
     const next=btn(ok?'スタメンを決める →':q.size<14?`あと${14-q.size}人選んでください`:q.size>14?`${q.size-14}人多いです`:'足りないポジションがあります',()=>{const squad=[...q].sort((a,b)=>a-b);let st=picks.st;if(!validStarters(st,squad))st=aiStarters(0,squad);picks.squad=squad;st=validStarters(picks.st,squad)?st:aiStarters(0,squad);picks.st=st;starterScreen(picks,null)},'go start');next.disabled=!ok;
-    sheet.replaceChildren(btn('戻る',menu),steps(0),h('h2',{textContent:NAMES[0]+' vs '+NAMES[1]}),
+    sheet.replaceChildren(btn('戻る',()=>{const id=G.tm&&G.tm.tid;menu();if(id)trView(id)}),steps(0),h('h2',{textContent:NAMES[0]+' vs '+NAMES[1]}),
       h('div',{className:'counter'},h('b',{className:q.size===14?'ok':'',textContent:`${q.size}/14人`}),...Object.entries(SQUAD_NEED).map(([pos,n])=>h('span',{className:'pb p'+pos+(count(pos)<n?' lack':''),textContent:`${pos} ${count(pos)}`}))),
       h('div',{className:'seg'},btn('おまかせで選ぶ',()=>{q=new Set(aiSquad(0));draw()}),btn('全部はずす',()=>{q=new Set();draw()})),
-      h('p',{className:'note',textContent:`登録選手${reg.length}人から、この試合のロスター14人を選びます。登録の変更はホームの「編集」で。`}),...groups,h('div',{className:'foot'},next));sheet.scrollTop=y};
+      h('p',{className:'note',textContent:`登録選手${reg.length}人から、この試合のロスター14人を選びます。${G.tm?'大会のチームは開始時のまま固定です。':'登録の変更はホームの「編集」で。'}`}),...groups,h('div',{className:'foot'},next));sheet.scrollTop=y};
   sheet.scrollTop=0;draw();sheet.hidden=false;
 }
 // T があるときは第2セット以降(選んだ14人から組み直す)。コートの図で位置をタップして入れ替える
@@ -942,7 +961,8 @@ const CKEY='vb-career-v1';
 function loadCareer(){const e=emptyStats(4);try{const s=JSON.parse(localStorage.getItem(CKEY));e.forEach((t,i)=>t.forEach((p,j)=>SKEYS.forEach(k=>{const v=s&&s[i]&&s[i][j]&&s[i][j][k];if(v>0)p[k]=v})))}catch(x){}return e}
 let CAREER=loadCareer();
 const saveCareer=()=>{try{localStorage.setItem(CKEY,JSON.stringify(CAREER))}catch(e){}};
-function inc(a,k){if(!a||G.tut)return;G.stats[a.team][a.idx][k]++;CAREER[ACT[a.team]][a.idx][k]++}
+const careerOf=(c)=>c>=100?(VT&&VT[c-100].src):c;
+function inc(a,k){if(!a||G.tut)return;G.stats[a.team][a.idx][k]++;const c=CAREER[careerOf(ACT[a.team])];if(c)c[a.idx][k]++}
 const pct=(n,d)=>d?(n/d*100).toFixed(1):'-';
 const points=(s)=>s.kill+s.bpt+s.ace;
 const COLS=[['総得点',points],['打数',s=>s.att],['決定',s=>s.kill],['被ブロック',s=>s.blk],['ミス',s=>s.aerr],['決定率%',s=>pct(s.kill,s.att)],['効果率%',s=>pct(s.kill-s.blk-s.aerr,s.att)],['内バック打数',s=>s.ba],['内バック決定',s=>s.bk],['内バックミス',s=>s.bm],['内バック決定率%',s=>pct(s.bk,s.ba)],['ブロック本数',s=>s.bpt],
@@ -953,7 +973,7 @@ function resetBtn(t){let armed=false;
 function showStats(t=0,career=false){
   const all=G.phase==='menu'; // ホームからは4チーム分
   if(all)career=true;else if(t>1)t=0;
-  const src=all?CAREER:career?ACT.map(c=>CAREER[c]):G.stats,names=all?CNAMES:NAMES,sq=all?CLUBS:ROSTER;
+  const src=all?CAREER:career?ACT.map(c=>CAREER[careerOf(c)]||emptyStats(1)[0]):G.stats,names=all?CNAMES:NAMES,sq=all?CLUBS:ROSTER;
   const tab=(label,on,fn)=>btn(label,fn,on?'on':'');
   const total=Object.fromEntries(SKEYS.map(k=>[k,src[t].reduce((n,p)=>n+p[k],0)]));
   const tr=(cells,head,cls)=>h('tr',{className:cls||''},...cells.map(c=>h(head?'th':'td',{textContent:c})));
@@ -2192,22 +2212,23 @@ function celebrate(win,label,why,big,tally,styles=[]){
 }
 // 途中の試合の保存。新しい版でも読めるように、キーと項目は変えない(増やすだけ)
 const MKEY='vb-match-v1';
-const loadMatch=()=>{try{const m=JSON.parse(localStorage.getItem(MKEY));return m&&m.v===1&&Array.isArray(m.teams)?m:null}catch(e){return null}};
-const clearMatch=()=>{try{localStorage.removeItem(MKEY)}catch(e){}};
+const matchKey=()=>G.tm?trMatchKey(G.tm.tid):MKEY;
+const loadMatch=(k=MKEY)=>{try{const m=JSON.parse(localStorage.getItem(k));return m&&m.v===1&&Array.isArray(m.teams)?m:null}catch(e){return null}};
+const clearMatch=()=>{try{localStorage.removeItem(matchKey())}catch(e){}};
 function saveMatch(next){
   if(G.tut)return; // next: 'newset'(次のセット前) / 'finish'(結果表示前) / なし(ラリー前)
   const id=(a)=>a.idx;
   const teams=G.teams.map(T=>({timeouts:T.timeouts,toBoost:T.toBoost,bsBoost:T.bsBoost,wbBoost:T.wbBoost,chal:T.chal,order:T.order.map(id),roles:T.roles,libero:T.libero.idx,subs:T.subs,used:T.used,
     pairs:T.pairs.map(p=>[p[0].idx,p[1].idx,p.count]),reliefs:T.reliefs.map(r=>({type:r.type,in:r.in.idx,out:r.out.idx})),
     actors:T.actors.map(a=>({idx:a.idx,st:a.st,slump:!!a.slump,lowNoted:!!a.lowNoted,served:!!a.served,reliefRcv:!!a.reliefRcv,setAtt:a.setAtt||0}))}));
-  const m={v:1,next,clubs:ACT,first:G.first,soft:!!G.soft,fmt:G.fmt,level:G.level,mode:G.mode,meIdx:G.meIdx,score:G.score,sets:G.sets,setScores:G.setScores,serving:G.serving,setNo:G.setNo,changed:G.changed,
+  const m={v:1,next,tm:G.tm||undefined,clubs:ACT,first:G.first,soft:!!G.soft,fmt:G.fmt,level:G.level,mode:G.mode,meIdx:G.meIdx,score:G.score,sets:G.sets,setScores:G.setScores,serving:G.serving,setNo:G.setNo,changed:G.changed,
     streak:G.streak,picks:G.picks,foeSquad:G.foeSquad,cond:G.cond,stats:G.stats,log:G.log,book:G.book,teams};
-  try{localStorage.setItem(MKEY,JSON.stringify(m))}catch(e){}
+  try{localStorage.setItem(matchKey(),JSON.stringify(m))}catch(e){}
 }
-function resumeMatch(){
-  const m=loadMatch();if(!m)return menu();
+function resumeMatch(key){
+  const m=loadMatch(key);if(!m)return menu();
   try{
-    useClubs(...(m.clubs||[0,1]));stopResult();paintCrowd();for(const T of G.teams)T.actors.forEach(a=>a.dispose());
+    if(!m.tm)useClubs(...(m.clubs||[0,1]));stopResult();paintCrowd();for(const T of G.teams)T.actors.forEach(a=>a.dispose());
     G.first=m.first||0;const [pts,n]=m.fmt.split('x').map(Number);
     Object.assign(G,{soft:!!m.soft,fmt:m.fmt,level:m.level,mode:m.mode,meIdx:m.meIdx,pts,need:Math.ceil(n/2),best:n,score:m.score,sets:m.sets,setScores:m.setScores,serving:m.serving,setNo:m.setNo,changed:m.changed,
       streak:m.streak,picks:m.picks,foeSquad:m.foeSquad,cond:m.cond||[null,null],log:m.log,notes:[],teams:[],me:null,phase:'ready',flight:null,timers:[]});
@@ -2236,6 +2257,7 @@ function finishMatch(w){
     mvp:{name:a.d.name+(a.d.given?' '+a.d.given:''),num:a.d.num,pos:a.d.pos,team:a.team,pts:points(s),kill:s.kill,bpt:s.bpt,ace:s.ace}};
   const r=G.result;HISTORY=[{t:Date.now(),names:r.names,sets:r.sets,scores:r.scores,win:w===0,mvp:{name:r.mvp.name,team:r.mvp.team,pts:r.mvp.pts}},...HISTORY].slice(0,10);
   try{localStorage.setItem(HKEY,JSON.stringify(HISTORY))}catch(e){}
+  trRecord();
   showResult();resultMusic(w===0);
 }
 function showResult(){
@@ -2247,7 +2269,7 @@ function showResult(){
     h('div',{className:'sets'},...r.scores.map((s,i)=>h('div',{},h('small',{textContent:`第${i+1}セット`}),h('b',{textContent:`${s[0]} - ${s[1]}`})))),
     h('div',{className:'mvp t'+m.team},h('em',{textContent:'👑 MVP'}),h('b',{textContent:`${m.num} ${m.name}`}),h('small',{textContent:`${r.names[m.team]}・${POS_NAME[m.pos]}`}),
       h('strong',{textContent:`${m.pts}得点`}),h('small',{textContent:`スパイク${m.kill}・ブロック${m.bpt}・サーブ${m.ace}`})),
-    btn('もう一度',()=>{stopResult();dealCond(0);squadScreen(loadPicks())},'go start'),
+    G.tm?btn('🏆 大会の画面へ',()=>{const id=G.tm.tid;stopResult();menu();trView(id)},'go start'):btn('もう一度',()=>{stopResult();dealCond(0);squadScreen(loadPicks())},'go start'),
     h('div',{className:'seg'},btn('スタッツ',()=>{showStats();sheet.scrollTop=0}),btn('ホーム',()=>{stopResult();menu()}))));
   sheet.hidden=false;sheet.scrollTop=0;
 }
@@ -2502,7 +2524,7 @@ const HOWTO=()=>[
     ['ブロック',[['マーク','トスが上がる前に、打ちそうな相手をタップ。'],['ジャンプ','打つ直前に、もう一度タップ。'],['当たり方','結果は確率ではなく物理演算です。球の速さと角度、手のどこに当たったか、ブロック力で決まります。指先や手の外側は弾かれやすくなります。'],['ぴったり','ブロックアウトされず、ワンタッチでコートに残ります(シャットになることも)。ただし相手の強打は、球の勢いと当たり方しだいで大きく弾かれます。']]],
     ['ブロックの付き方(両チーム共通)',[['Aパス','平行トスは、マークなしだとほぼ追いつきません。マークしていても、クイックを見てから飛ぶので遅れて低くなります。それ以外は間に合います。'],['Bパス','平行トスをマークしていないと、遅れ気味で2枚の間が空きます。それ以外はきれいに2枚。'],['Cパス','マークに関係なく3枚。'],['締めたブロック','ミドルが間に合い、読みが当たった時(Cパスの3枚はいつも)は、ブロッカーの間を締めるので、間は抜けません。平行トスと、マークが外れた時は対象外。上と外側は抜けることがあります。'],['Aセミ','レフトをマークしていないと、Aセミへのブロックは1枚。'],['1人時間差','ミドルをマークしていないと、Aクイックのタイミングでミドルが跳んでしまいノーブロック。'],['コンビ','マーク(読み)した選手にトスが上がらないと、ブロックは1枚。'],['スピードスター','ミドルなら平行トスに間に合いやすいです。マークしていれば、Aパスでもきれいに2枚。']]]]],
   ['チーム',[
-    ['メンバー',[['登録','ホームの「編集」で14〜20人を登録します(外した選手は登録外)。'],['ロスター','試合前に登録選手から14人を選び、スタメン7人(6人+リベロ)を決めます。第2セットからは組み直せます。'],['CONDITION','試合ごとに、登録選手から2人が▲GOOD CONDITION(全能力+1)、2人が▼BAD CONDITION(全能力-1)。ロスター選びの画面で分かります。']]],
+    ['メンバー',[['大会モード','ホームの「大会モード」で、総当たりリーグ戦(CSあり/なし)かトーナメント戦。自分の試合は操作し、相手どうしの試合は自動で進みます。チームと選手は大会開始時のまま固定で、保存して続きから遊べます。'],['登録','ホームの「編集」で14〜20人を登録します(外した選手は登録外)。'],['ロスター','試合前に登録選手から14人を選び、スタメン7人(6人+リベロ)を決めます。第2セットからは組み直せます。'],['CONDITION','試合ごとに、登録選手から2人が▲GOOD CONDITION(全能力+1)、2人が▼BAD CONDITION(全能力-1)。ロスター選びの画面で分かります。']]],
     ['交代',[['回数','1セット8回まで。一度出て下がった選手は、そのセットは戻れません。'],['リベロ','リベロ同士は何度でも。'],['2枚替え','前衛のセッターをOPかOHに、後衛のOPをセッターに。役割も入れ替わります。'],['リリーフサーバー','サーブだけの交代。そのサーブのレシーブはBパス以下。'],['リリーフレシーバー','サーブを打ち終えた後衛のOHを控えのOHに交代。前衛に回るまでレシーブ+3。リベロとは交代できません。']]],
     ['タイムアウト',[['回数','1セット2回。「☰ メニュー」の上から取ります。'],['効果','取ったチームだけ体力+30。その後3ラリーは全能力+2(10なら12)。'],['画面','5秒間のタイムアウト画面。その間に交代・スタッツ・相手の情報・遊び方を見られます(見ている間は止まります)。']]],
     ['体力',[['減る','ジャンプや連打で減ります。20を下回ると全能力-3、名前の下に赤い！。'],['戻る','ベンチの選手は1ラリーで10回復。'],['不振','10打数以上で決定率20%未満は、体力の減りが5に。名前の下に青い↓。']]]]],
@@ -2572,7 +2594,7 @@ function clubPick(k,draw){
   return h('div',{className:'seg clubs'},...[...CLUB_IDS,'r'].map(c=>{const e=btn(c==='r'?'ランダム':CNAMES[c],()=>{SEL[k]=c;saveSel();draw()},SEL[k]===c?'on':'');e.disabled=c!=='r'&&c===other;return e}));
 }
 function menu(){
-  clearTimeout(introTimer);$('intro')?.remove();
+  clearTimeout(introTimer);$('intro')?.remove();trLeaveMatch();
   endTutorial();endTimeout();G.vid=null;$('judge').hidden=true;$('sp').hidden=true;$('spchip').hidden=true;
   $('info').hidden=true;G.info=null;$('cele').hidden=true;G.phase='menu';if(G.me){G.me.m.neck.visible=true;G.me.m.arm.R.sh.visible=G.me.m.arm.L.sh.visible=true}clearUI();msg('');$('score').hidden=true;$('tools').hidden=true;setLandscape(false);
   let fmt=G.fmt;
@@ -2585,7 +2607,7 @@ function menu(){
     homeHead(),
     ...(()=>{const m=loadMatch();return m?[btn(`▶ 中断した試合を再開\n${m.next==='finish'?'結果を見る':m.next==='newset'?`第${m.setNo+1}セットから`:`第${m.setNo}セット ${m.score[0]}-${m.score[1]}`}`,()=>{unlockAudio();resumeMatch()},'go start resume'),
       h('p',{className:'note',textContent:'新しい試合を始めると、この中断した試合は消えます。'})]:[]})(),
-    h('div',{className:'menu2'},btn('🎓 チュートリアル(スキル練習)',tutMenu,'tutbtn'),btn('📖 遊び方',()=>howto()),btn('⚙ 設定',()=>{sheet.scrollTop=0;settings()})),
+    h('div',{className:'menu2'},btn('🏆 大会モード(リーグ戦・トーナメント)',()=>{unlockAudio();trHome()},'tutbtn trbtn'),btn('🎓 チュートリアル(スキル練習)',tutMenu,'tutbtn'),btn('📖 遊び方',()=>howto()),btn('⚙ 設定',()=>{sheet.scrollTop=0;settings()})),
     lab('操作モード'),seg([['std','基本'],['fp','一人称(開発中)']],G.mode,k=>G.mode=k),
     fp()?h('div',{},who,h('p',{className:'note',textContent:'試合が始まると横画面になります。スマホを横に持ってください。左下で移動、右下でレシーブ・ジャンプ・ブロック。'})):null,
     lab('相手の強さ'),seg(LEVELS,G.level,k=>G.level=k,'four'),h('p',{className:'note',textContent:G.level==='own'?'ふつう: 相手の選手は「編集」で設定した能力(スキルレベル相当)で戦います':`相手の全スキルが${G.level}になります`}),
@@ -2837,6 +2859,388 @@ renderer.setAnimationLoop((now)=>{
 // 裏に回したら音も止める
 document.addEventListener('visibilitychange',()=>{if(!AC)return;if(document.hidden)AC.suspend();else AC.resume()});
 menu();
+
+// ==== 大会モード(総当たりリーグ戦・トーナメント・CS) ====
+// 保存先は通常のチームデータと別(vb-tour-v1 ほか)。大会開始時にチームと選手を丸ごとコピーして固定する
+const TRKEY='vb-tour-v1';
+const trMatchKey=(id)=>'vb-tour-match-v1-'+id;
+const trPicksKey=(id)=>'vb-tour-squad-v1-'+id;
+const trShuffle=(a)=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const trInt=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const trPick=(a)=>a[Math.floor(Math.random()*a.length)];
+function trAll(){try{const s=JSON.parse(localStorage.getItem(TRKEY));if(s&&Array.isArray(s.list))return s.list}catch(e){}return []}
+function trStore(list){try{localStorage.setItem(TRKEY,JSON.stringify({v:1,list}));return true}catch(e){return false}}
+const trGet=(id)=>trAll().find(t=>t.id===id);
+function trPut(t){const l=trAll(),i=l.findIndex(x=>x.id===t.id);if(i<0)l.unshift(t);else l[i]=t;return trStore(l)}
+function trDelete(id){trStore(trAll().filter(t=>t.id!==id));try{localStorage.removeItem(trMatchKey(id));localStorage.removeItem(trPicksKey(id))}catch(e){}}
+
+// ---- ランダムチームの生成(架空の名前) ----
+const TR_PLACE=['青葉','若葉','星ヶ丘','風見','潮見','桜坂','白峰','緑野','朝霧','月影','紅陵','翠嶺','蒼天','暁台','橘','楓台','清流','雲雀','北斗','南雲','天ノ川','汐風','銀嶺','春野'];
+const TR_NICK=['ブレイズ','ウルブス','ペガサス','ファルコン','レイヴン','コメッツ','ウェーブス','フェニックス','サンダー','グリフォン','パンサーズ','スパークス','オルカ','ライジング','アローズ','ボルテックス'];
+const TR_NAMES='相沢 浅野 飯田 池上 石原 磯部 稲垣 岩崎 上野 臼井 大橋 大森 岡田 奥村 尾崎 片山 金子 川上 川村 菅野 北川 吉川 久保田 倉田 黒田 小泉 小松 榊原 桜田 佐野 沢田 篠原 島田 白石 杉本 関口 瀬戸 高野 滝沢 竹田 田辺 津田 寺田 富田 永井 中川 長尾 成田 西村 根本 野崎 萩原 浜田 早川 樋口 平井 福島 古川 星野 堀内 本多 前川 牧野 松井 松尾 三上 水谷 宮本 村井 望月 森下 八木 安井 柳沢 山内 山中 結城 吉村 米田 若林'.split(' ');
+const TR_STR={S:['強豪',40,40],M:['中堅',35,37],W:['弱小',31,33]};
+const TR_TYPE={atk:'攻撃型',def:'守備型',bal:'バランス型'};
+const TR_WEIGHT={S:[.5,1,3,1,1.5,1,1,1.5],OH:[2,1.7,.5,1,1.7,1.2,1,1],MB:[1.6,2,.4,2.6,.6,.8,1,1],OP:[2.6,2,.4,1.2,.7,1.6,1,.8],L:[.05,.15,1,.05,3.6,.05,1.4,2]};
+const TR_BIAS={atk:[1.45,1.35,1,.8,.75,1.45,1,1],def:[.75,.9,1.2,1.4,1.5,.8,1,1.15],bal:[1,1,1,1,1,1,1,1]};
+function trSkills(pos,total,type,boost){
+  const w=TR_WEIGHT[pos].map((v,k)=>v*TR_BIAS[type][k]*(.7+Math.random()*.6)*(boost===k?2.4:1)),sk=w.map(()=>1);
+  for(let left=total-8;left>0;left--){const c=w.map((v,k)=>sk[k]<10?v:0),sum=c.reduce((a,b)=>a+b,0);let r=Math.random()*sum,k=0;while(k<7&&(r-=c[k])>0)k++;sk[k]++}
+  return sk;
+}
+function trMakeTeam(id,str,type,name,color,used){
+  const [lo,hi]=[TR_STR[str][1],TR_STR[str][2]],base=defaults(id%4);
+  const names=trShuffle(TR_NAMES.slice()).slice(0,20);
+  const nums=trShuffle(Array.from({length:30},(_,i)=>i+1)).slice(0,20);
+  // チームの中にも差をつける: エース1人、守備のリベロ、ブロックのミドル
+  const ace=trPick(base.map((p,i)=>i).filter(i=>base[i].pos==='OH'||base[i].pos==='OP')),
+    wall=trPick(base.map((p,i)=>i).filter(i=>base[i].pos==='MB')),lib=trPick(base.map((p,i)=>i).filter(i=>base[i].pos==='L'));
+  const players=base.map((p,i)=>{
+    const boost=i===ace?SPK:i===wall?BLK:i===lib?RCV:-1;
+    const total=clamp(trInt(lo,hi)+(boost>=0?1:0)-(boost<0&&Math.random()<.2?1:0),20,40),sk=trSkills(p.pos,total,type,boost);
+    return Object.assign({},p,{name:names[i],given:'',num:nums[i],sk,style:trPick(STYLE_BY_POS[p.pos]),fixed:true,hand:p.pos==='OP'&&Math.random()<.4?'L':'R',
+      stype:sk[SRV]>=6?'jump':sk[SRV]>=4?'jf':'float',spos:trPick(['-2','0','2','3.8']),sdist:trPick(['0.3','1','2','3.5'])});
+  });
+  const lc=color==='#f2f4f8'||color==='#ffc21c'?'#12275f':'#f2f4f8';
+  return {id,name,color,lib:lc,str,type,players,reg:players.map((p,i)=>i),src:null};
+}
+function trPlayerTeam(c){
+  return {id:0,name:CNAMES[c],color:CUNI[c].main,lib:CUNI[c].lib,str:null,type:null,players:JSON.parse(JSON.stringify(CLUBS[c])),reg:regOf(c).slice(),src:c};
+}
+function trNewTeams(n,club){
+  const me=trPlayerTeam(club),places=trShuffle(TR_PLACE.slice()),nicks=trShuffle(TR_NICK.slice());
+  // 強豪・中堅・弱小が混ざるように割り振る
+  const strs=trShuffle(Array.from({length:n-1},(_,i)=>['M','S','W','M','S','W','M','M'][i%8])),types=trShuffle(Array.from({length:n-1},(_,i)=>['atk','def','bal'][i%3]));
+  const colors=trShuffle(Object.keys(UNI_COLORS).filter(c=>c!==me.color));
+  return [me,...strs.map((s,i)=>trMakeTeam(i+1,s,types[i],(places[i]+nicks[i%nicks.length]).slice(0,10),colors[i%colors.length]))];
+}
+
+// ---- 日程とトーナメント表 ----
+function trSchedule(ids,times){ // 円卓方式。節ごとの対戦カード
+  const a=ids.slice();if(a.length%2)a.push(null);
+  const n=a.length,first=[];
+  for(let r=0;r<n-1;r++){const pairs=[];for(let i=0;i<n/2;i++){const x=a[i],y=a[n-1-i];if(x!==null&&y!==null)pairs.push(r%2?[y,x]:[x,y])}first.push(pairs);a.splice(1,0,a.pop())}
+  return times===2?[...first,...first.map(r=>r.map(([x,y])=>[y,x]))]:first;
+}
+const trMatch=(id,a,b,extra)=>Object.assign({id,a,b,res:null},extra);
+// slots: 2のべき乗の長さ。null は1回戦免除
+function trBracket(slots,prefix){
+  const rounds=[];let n=slots.length/2;
+  rounds.push(Array.from({length:n},(_,i)=>{const m=trMatch(`${prefix}0-${i}`,slots[2*i],slots[2*i+1]);if(m.a===null||m.b===null)m.bye=true;return m}));
+  for(let r=1;n>1;r++){n/=2;rounds.push(Array.from({length:n},(_,i)=>trMatch(`${prefix}${r}-${i}`,null,null)))}
+  const br={rounds};trAdvance(br);return br;
+}
+const trWinner=(m)=>m.bye?(m.a??m.b):m.res?(m.res.sets[0]>m.res.sets[1]?m.a:m.b):null;
+function trAdvance(br){
+  for(let r=1;r<br.rounds.length;r++)br.rounds[r].forEach((m,i)=>{m.a=trWinner(br.rounds[r-1][2*i]);m.b=trWinner(br.rounds[r-1][2*i+1])});
+}
+const trChampion=(br)=>trWinner(br.rounds[br.rounds.length-1][0]);
+// CS: リーグ順位をシード順にする。1位どうしは別の山、免除は上位から、残りの組み合わせはランダム
+function trCsSlots(groups){ // groups: リーグごとの進出チーム(順位順)
+  const total=groups.reduce((n,g)=>n+g.length,0);let P=2;while(P<total)P*=2;
+  const byes=P-total,order=[];
+  if(groups.length===2)for(let r=0;r<groups[0].length;r++)order.push(...(r===0?[groups[0][0],groups[1][0]]:trShuffle([groups[0][r],groups[1][r]])));
+  else order.push(...groups[0]);
+  const half=P/4||1,matches=Array.from({length:P/2},()=>[]),
+    pos=[trShuffle(Array.from({length:half},(_,i)=>i)),trShuffle(Array.from({length:half},(_,i)=>i+half))];
+  if(P===2)return [order[0],order[1]];
+  // 上位2チーム(2リーグなら両リーグの1位)を左右の山へ。免除の数だけ順に置く
+  const used=[0,0],seeded=Math.max(2,byes);
+  for(let k=0;k<seeded;k++){const h=k%2,i=pos[h][used[h]++];matches[i]=k<byes?[order[k],null]:[order[k]]}
+  const rest=trShuffle(order.slice(seeded));
+  for(const m of matches){while(m.length<2)m.push(rest.shift())}
+  return matches.flat();
+}
+
+// ---- 作成 ----
+function trCreate(cfg){
+  const teams=trNewTeams(cfg.n,cfg.club),ids=trShuffle(teams.map(t=>t.id));
+  const t={v:1,id:Date.now().toString(36)+trInt(100,999),created:Date.now(),type:cfg.type,bo:cfg.bo,n:cfg.n,times:cfg.times,leagues:cfg.type==='league'?cfg.leagues:1,cs:cfg.type==='league'&&cfg.cs,
+    teams,tie:trShuffle(teams.map((_,i)=>i)),phase:cfg.type==='league'?'league':'knock',champion:null,groups:null,matches:null,bracket:null,csSeeds:null};
+  if(t.type==='knock')t.bracket=trBracket(ids,'K');
+  else{
+    t.groups=t.leagues===2?[ids.slice(0,cfg.n/2),ids.slice(cfg.n/2)]:[ids];
+    t.matches=[];let k=0;
+    t.groups.forEach((g,gi)=>trSchedule(g,t.times).forEach((pairs,r)=>pairs.forEach(([a,b])=>t.matches.push(trMatch('L'+(k++),a,b,{g:gi,r})))));
+  }
+  return t;
+}
+
+// ---- 順位 ----
+function trPoints(sw,sl,bo){const need=Math.ceil(bo/2),close=Math.min(sw,sl)===need-1;return sw>sl?(close?2:3):(close?1:0)}
+// 分数のまま比べる(分母0で分子があれば無限大)
+function trRatio(an,ad,bn,bd){
+  const ai=ad===0&&an>0,bi=bd===0&&bn>0;
+  if(ai||bi)return ai&&bi?0:ai?1:-1;
+  if(ad===0){an=0;ad=1}if(bd===0){bn=0;bd=1}
+  return Math.sign(an*bd-bn*ad);
+}
+function trStandings(t,gi){
+  const row=Object.fromEntries(t.groups[gi].map(id=>[id,{id,p:0,w:0,l:0,pts:0,sw:0,sl:0,pf:0,pa:0}]));
+  for(const m of t.matches){if(m.g!==gi||!m.res)continue;
+    [[m.a,0,1],[m.b,1,0]].forEach(([id,i,j])=>{const x=row[id],r=m.res;x.p++;const win=r.sets[i]>r.sets[j];x[win?'w':'l']++;x.pts+=trPoints(r.sets[i],r.sets[j],t.bo);x.sw+=r.sets[i];x.sl+=r.sets[j];for(const s of r.scores){x.pf+=s[i];x.pa+=s[j]}})}
+  return Object.values(row).sort((a,b)=>b.pts-a.pts||-trRatio(a.w,a.p,b.w,b.p)||-trRatio(a.sw,a.sl,b.sw,b.sl)||-trRatio(a.pf,a.pa,b.pf,b.pa)||t.tie[a.id]-t.tie[b.id]);
+}
+const trQualCount=(size)=>Math.max(1,Math.ceil(size/2)); // 上位半分(割り切れない時は切り上げ)
+
+// ---- 進行 ----
+function trPending(t){ // 今やる節(回戦)の未消化カード
+  if(t.phase==='league'){const open=t.matches.filter(m=>!m.res);if(!open.length)return [];const r=Math.min(...open.map(m=>m.r));return open.filter(m=>m.r===r)}
+  if(t.phase==='done')return [];
+  for(const round of t.bracket.rounds){const open=round.filter(m=>!m.bye&&!m.res);if(open.length)return open}
+  return [];
+}
+const trMine=(t)=>trPending(t).find(m=>m.a===0||m.b===0);
+const trAlive=(t)=>t.phase==='league'?true:t.phase==='done'?false:t.bracket.rounds.some(r=>r.some(m=>!m.res&&!m.bye&&(m.a===0||m.b===0)))||
+  (()=>{const lost=t.bracket.rounds.flat().some(m=>m.res&&(m.a===0||m.b===0)&&trWinner(m)!==0),inIt=t.bracket.rounds[0].some(m=>m.a===0||m.b===0);return inIt&&!lost})();
+function trSettle(t){ // 節が終わったら次へ
+  if(t.phase==='league'){
+    if(t.matches.some(m=>!m.res))return;
+    if(!t.cs){t.phase='done';t.champion=t.leagues===1?trStandings(t,0)[0].id:null;return}
+    const seeds=t.groups.map((g,gi)=>trStandings(t,gi).slice(0,trQualCount(g.length)).map(x=>x.id));
+    t.csSeeds=seeds;t.bracket=trBracket(trCsSlots(seeds),'C');t.phase='cs';return;
+  }
+  if(t.phase==='done')return;
+  trAdvance(t.bracket);const c=trChampion(t.bracket);if(c!==null&&c!==undefined){t.champion=c;t.phase='done'}
+}
+function trFind(t,mid){return (t.matches||[]).find(m=>m.id===mid)||(t.bracket?t.bracket.rounds.flat().find(m=>m.id===mid):null)}
+function trSetResult(t,mid,res){
+  const m=trFind(t,mid);if(!m||m.res||m.bye||m.a===null||m.b===null)return false;
+  m.res=res;if(t.bracket)trAdvance(t.bracket);return true;
+}
+// この節のAI同士の試合を進める(自分の試合は残す)
+function trRunRound(t){
+  for(const m of trPending(t))if(m.a!==0&&m.b!==0)trSetResult(t,m.id,trSimulate(t.teams[m.a],t.teams[m.b],t.bo));
+  trSettle(t);
+}
+function trRunAll(t){ // 自分の試合が無くなった大会を最後まで
+  for(let i=0;i<200&&t.phase!=='done'&&!trMine(t);i++)trRunRound(t);
+}
+
+// ---- AI同士の試合(1プレーずつ、能力・スタイル・体力・交代を反映) ----
+const TR_PICK={S:[0,0,2,0,1,1,.3,.5],OH:[1,1,0,.5,1,.5,.2,0],MB:[1,1,0,1.5,0,.2,.2,0],OP:[1.5,1,0,.5,0,1,.2,0],L:[0,0,.3,0,2,0,.2,1]};
+function trSide(team){
+  const reg=team.reg,cond=new Map(),seq=trShuffle(reg.slice());seq.slice(0,2).forEach(i=>cond.set(i,1));seq.slice(2,4).forEach(i=>cond.set(i,-1));
+  const all=reg.map(i=>{const d=team.players[i],c=cond.get(i)||0,sk=d.sk.map(v=>Math.max(0,v+c)),max=100+5*(sk[STM]+5);return {i,d,pos:d.pos,style:d.style,sk,max,st:max,score:sk.reduce((n,v,k)=>n+v*TR_PICK[d.pos][k],0)+Math.random()*1.5}});
+  return {all,form:rnd(-.5,.5)};
+}
+function trLineup(side){
+  const used=new Set(),fresh=(p)=>p.score-(p.st<60?(60-p.st)/6:0);
+  const best=(...pos)=>{let l=side.all.filter(p=>!used.has(p)&&pos.includes(p.pos)).sort((a,b)=>fresh(b)-fresh(a));if(!l.length)l=side.all.filter(p=>!used.has(p)&&p.pos!=='L');used.add(l[0]);return l[0]};
+  side.order=['S','OH','MB','OP','OH','MB'].map(p=>best(p));side.libero=best('L');side.bench=side.all.filter(p=>!used.has(p));side.subs=0;
+}
+function trSimulate(ta,tb,bo){
+  const sides=[trSide(ta),trSide(tb)],need=Math.ceil(bo/2),sets=[0,0],scores=[];let subs=0,first=trInt(0,1);
+  const boost=[{bs:0,wb:0},{bs:0,wb:0}];
+  for(let n=1;sets[0]<need&&sets[1]<need;n++){
+    const target=n===bo?15:25,sc=[0,0];let serving=n===bo?trInt(0,1):(first+n-1)%2;
+    for(const s of sides){for(const p of s.all)p.st=Math.min(p.max,p.st+(n>1?50:0));trLineup(s);s.day=rnd(-.35,.35)}
+    while(!(Math.max(...sc)>=target&&Math.abs(sc[0]-sc[1])>=2)){
+      const w=trRally(sides,serving,sc,target,boost);sc[w]++;
+      for(const b of boost){if(b.bs>0)b.bs--;if(b.wb>0)b.wb--}
+      if(w!==serving){serving=w;sides[w].order.push(sides[w].order.shift())} // サイドアウトでローテーション
+      for(const s of sides)subs+=trSubs(s);
+    }
+    scores.push(sc);sets[sc[0]>sc[1]?0:1]++;
+  }
+  return {sets,scores,subs};
+}
+function trSubs(s){
+  if(s.subs>=6)return 0;
+  for(let k=0;k<6;k++){const a=s.order[k];if(a.st>=25)continue;
+    const b=s.bench.filter(p=>p.pos===a.pos&&p.st>a.st+20).sort((x,y)=>y.score-x.score)[0];
+    if(b){s.order[k]=b;s.bench.splice(s.bench.indexOf(b),1);s.bench.push(a);s.subs++;return 1}}
+  return 0;
+}
+function trRally(sides,serving,sc,target,boost){
+  const court=(t)=>{const s=sides[t],l=s.order.slice();if(s.libero){for(const k of[0,4,5])if(l[k].pos==='MB'&&!(k===0&&t===serving))l[k]=s.libero}return l}; // l[0]=後衛右(サーバー)、l[1..3]=前衛
+  const C=[court(0),court(1)];
+  const bonus=C.map((l,t)=>{const has=(x)=>l.some(p=>p.style===x),me=sc[t],op=sc[1-t];
+    return (has('MM')&&op-me>=3)||(has('BO')&&Math.max(me,op)<5)||(has('CL')&&me>=(target===15?12:20))||boost[t].bs>0||boost[t].wb>0?3:0});
+  const sk=(t,p,k)=>Math.max(0,p.sk[k]+bonus[t]+sides[t].form+sides[t].day-(p.st<20?3:0));
+  const tire=(p,n)=>p.st=Math.max(0,p.st-n);
+  const weigh=(list,f)=>{const w=list.map(f);let r=Math.random()*w.reduce((a,b)=>a+b,0),i=0;while(i<list.length-1&&(r-=w[i])>0)i++;return list[i]};
+  for(const l of C)for(const p of l)tire(p,.25);
+  // サーブ
+  const s=serving,r=1-s,server=C[s][0],bs=server.style==='BS',sv=sk(s,server,SRV);tire(server,1.5);
+  if(Math.random()<clamp({float:.08,jf:.11,jump:.17}[server.d.stype]-sv*.007-(bs?.05:0),.02,.2))return r;
+  const hard={float:.35,jf:.45,jump:.55}[server.d.stype]+(sv-5)*.035+(bs?.1:0);
+  const passers=C[r].filter(p=>p.pos==='L'||(p.d.recv==='1'&&(p.pos==='OH'||p.pos==='OP')));
+  const rc=weigh(passers.length?passers:C[r],p=>p.pos==='L'?1.3:1);tire(rc,1);
+  let grade;
+  if(Math.random()<clamp(.2+.04*sk(r,rc,RCV)-(hard-.45)*.2+(rc.style==='PA'?.1:0),.04,.9))grade=Math.random()<.55?'A':'B';
+  else if(Math.random()<clamp(.2*hard/.45+(sv-5)*.015,.08,.4)){if(bs)boost[s].bs=4;return s}
+  else grade='C';
+  let t=r;
+  for(let touch=0;touch<30;touch++){
+    const d=1-t,front=C[t].filter((p,k)=>k>=1&&k<=3&&p.pos!=='L'),back=C[t].filter((p,k)=>(k===0||k>=4)&&p.pos!=='L'&&p.pos!=='S');
+    const setter=C[t].find(p=>p.pos==='S')||front[0];
+    const opts=[...front.filter(p=>p!==setter),...back.filter(p=>p.pos!=='MB')].filter(p=>grade!=='C'||p.pos!=='MB');
+    const hitter=weigh(opts.length?opts:front,p=>{const f=front.includes(p);return (f?1:.45)*(p.pos==='MB'?(grade==='A'?.9:.5):1.1)*(1+sk(t,p,SPK)/6)*(p.st<20?.4:1)});
+    const toss=sk(t,setter,TOS),q={A:.07,B:0,C:-.11}[grade]+(toss-6)*.012;
+    const atk=sk(t,hitter,SPK)*.65+sk(t,hitter,JMP)*.35+(hitter.style==='PH'?.7:0);
+    const wall=C[d].slice(1,4),blk=wall.reduce((n,p)=>n+sk(d,p,BLK)*.65+sk(d,p,JMP)*.35+(p.style==='WB'?.7:0),0)/3;
+    const diggers=[C[d][0],C[d][4],C[d][5]],dig=diggers.reduce((n,p)=>n+sk(d,p,RCV)+(p.style==='DG'?1:0),0)/3;
+    tire(hitter,2.2);tire(setter,.6);for(const p of wall)tire(p,.9);
+    const kill=clamp(.41+q+(atk-6)*.032-(dig-5)*.02-(blk-5)*.012+(hitter.style==='TE'?.03:0),.1,.75),
+      err=clamp(.1-q*.3-(sk(t,hitter,SPK)-5)*.006,.04,.2),stuff=clamp(.08+(blk-atk)*.012-q*.2,.02,.24);
+    const x=Math.random();
+    if(x<kill)return t;
+    if(x<kill+err)return d;
+    if(x<kill+err+stuff){const b=weigh(wall,p=>1+sk(d,p,BLK));if(b.style==='WB')boost[d].wb=4;return d}
+    const g=Math.random(),good=clamp(.15+.045*dig,.15,.65);grade=g<good*.45?'A':g<good?'B':'C';t=d;
+  }
+  return Math.random()<.5?0:1;
+}
+
+// ---- プレイヤーの試合(通常の試合システムをそのまま使う) ----
+function trUseTeams(t,mid){
+  const m=trFind(t,mid),me=t.teams[0],foe=t.teams[m.a===0?m.b:m.a];
+  VT=[me,foe];ACT=[100,101];ROSTER=[me.players,foe.players];NAMES=[me.name,foe.name];
+  UNI=[{main:me.color,lib:me.lib},{main:foe.color,lib:foe.lib}];
+  if(UNI[1].main===UNI[0].main)UNI[1].main=['#d8303f','#1f4fd0','#23252e'].find(c=>c!==UNI[0].main&&c!==UNI[0].lib);
+  if(UNI[1].lib===UNI[1].main)UNI[1].lib=UNI[1].main==='#f2f4f8'?'#23252e':'#f2f4f8';
+  uniCss();
+}
+function trEnter(t,mid){
+  if(!G.tm)G.tmPrev={level:G.level,fmt:G.fmt};
+  G.tm={tid:t.id,mid};G.level='own';G.fmt='25x'+t.bo;
+  trUseTeams(t,mid);
+}
+function trLeaveMatch(){if(G.tm){Object.assign(G,G.tmPrev||{});G.tm=null}if(ACT[0]>=100){VT=null;ACT=[0,1]}}
+function trPlay(t,mid){unlockAudio();trEnter(t,mid);condSeq=[null,null];dealCond(0);squadScreen(loadPicks())}
+function trResume(t){
+  const m=loadMatch(trMatchKey(t.id));if(!m||!m.tm||!trFind(t,m.tm.mid)||trFind(t,m.tm.mid).res){try{localStorage.removeItem(trMatchKey(t.id))}catch(e){}return trView(t.id)}
+  unlockAudio();trEnter(t,m.tm.mid);resumeMatch(trMatchKey(t.id));
+}
+// 試合終了: 結果を大会に記録して、同じ節の他の試合も進める
+function trRecord(){
+  if(!G.tm)return;const t=trGet(G.tm.tid);if(!t)return;
+  const m=trFind(t,G.tm.mid);if(!m)return;
+  const flip=m.b===0,sw=(x)=>flip?[x[1],x[0]]:x.slice();
+  const others=trPending(t).filter(x=>x.a!==0&&x.b!==0); // 同じ節の他の試合だけを進める
+  if(trSetResult(t,m.id,{sets:sw(G.sets),scores:G.setScores.map(sw),mine:true})){for(const x of others)trSetResult(t,x.id,trSimulate(t.teams[x.a],t.teams[x.b],t.bo));trSettle(t);trPut(t)}
+}
+
+// ---- 画面 ----
+function trShow(...kids){sheet.replaceChildren(...kids.filter(Boolean));sheet.hidden=false}
+const trDot=(tm)=>h('i',{className:'trdot',style:`background:${tm.color}`});
+const trLabel=(t)=>`${t.type==='knock'?'トーナメント':'リーグ戦'}・${t.n}チーム・BO${t.bo}${t.type==='league'?`・${t.times}回戦総当たり・${t.leagues}リーグ${t.cs?'・CSあり':''}`:''}`;
+const trDate=(x)=>{const d=new Date(x);return `${d.getMonth()+1}/${d.getDate()} ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`};
+const trStatus=(t)=>t.phase==='done'?'終了':!trAlive(t)?'敗退':t.phase==='cs'?'CS開催中':'進行中';
+function trHome(){
+  const list=trAll();
+  trShow(btn('戻る',menu,'go'),h('h1',{textContent:'🏆 大会モード'}),
+    btn('＋ 新しい大会を作る',()=>trSetup(),'go start'),
+    h('h2',{textContent:'保存されている大会'}),
+    list.length?h('div',{className:'list'},...list.map(t=>{let armed=false;
+      const del=btn('削除',()=>{if(!armed){armed=true;del.textContent='本当に削除';del.classList.add('warn');return}trDelete(t.id);trHome()});
+      return h('div',{className:'reg'},btn(`${trLabel(t)}\n${t.teams[0].name}　${trStatus(t)}　${trDate(t.created)}`,()=>trView(t.id),'trcard'),del)})):
+      h('p',{className:'note',textContent:'まだありません。大会は8件まで保存できます。'}));
+  sheet.scrollTop=0;
+}
+let trCfg={type:'league',n:8,bo:3,times:1,leagues:1,cs:true,club:0};
+function trSetup(){
+  const c=trCfg;
+  const draw=()=>{const y=sheet.scrollTop;
+    if(c.type==='knock'&&![4,8,16].includes(c.n))c.n=8;
+    const seg=(items,key,cls='')=>h('div',{className:'seg '+cls},...items.map(([k,l])=>btn(l,()=>{c[key]=k;draw()},c[key]===k?'on':'')));
+    const lab=(x)=>h('h2',{textContent:x}),full=trAll().length>=8;
+    const go=btn(full?'保存が8件あります。削除してください':'この設定で大会を始める',()=>{const t=trCreate(c);if(!trPut(t)){go.textContent='保存できませんでした';return}trView(t.id)},'go start');go.disabled=full;
+    trShow(btn('戻る',trHome,'go'),h('h1',{textContent:'大会の設定'}),
+      lab('大会形式'),seg([['league','総当たりリーグ戦'],['knock','トーナメント戦']],'type'),
+      lab('参加チーム数(自分のチームを含む)'),seg((c.type==='knock'?[4,8,16]:[4,6,8,10,12,14,16]).map(n=>[n,String(n)]),'n','trnum'),
+      lab('試合形式'),seg([[3,'ベスト・オブ・3'],[5,'ベスト・オブ・5']],'bo'),h('p',{className:'note',textContent:`25点${c.bo===3?'(第3セットは15点)':'(第5セットは15点)'}・2点差。大会の全試合に使います。`}),
+      ...(c.type==='league'?[lab('総当たり回数'),seg([[1,'1回戦総当たり'],[2,'2回戦総当たり']],'times'),
+        lab('リーグ数'),seg([[1,'1リーグ制'],[2,'2リーグ制']],'leagues'),
+        lab('チャンピオンシップ(CS)'),seg([[false,'CSなし'],[true,'CSあり']],'cs'),
+        h('p',{className:'note',textContent:c.cs?`各リーグの上位半分(${trQualCount(c.n/c.leagues)}チーム)がトーナメントで優勝を争います。`:'リーグ戦の順位が最終順位です。'})]:[]),
+      lab('あなたのチーム'),h('div',{className:'seg clubs'},...CLUB_IDS.map(k=>btn(CNAMES[k],()=>{c.club=k;draw()},c.club===k?'on':''))),
+      h('p',{className:'note',textContent:'始めた時点の選手と登録をコピーします。あとで編集しても、この大会には影響しません。相手チームは自動で作ります。'}),
+      go);
+    sheet.scrollTop=y};
+  draw();sheet.scrollTop=0;
+}
+function trBox(t,m){
+  const line=(id,i)=>{const tm=id===null?null:t.teams[id],win=m.res&&m.res.sets[i]>m.res.sets[1-i];
+    return h('div',{className:'ln'+(win?' win':'')+(id===0?' me':'')},tm?trDot(tm):h('i',{className:'trdot'}),h('span',{textContent:tm?tm.name:m.bye?'(免除)':'未定'}),h('b',{textContent:m.res?m.res.sets[i]:''}))};
+  return h('div',{className:'trm'},line(m.a,0),line(m.b,1),m.res?h('small',{textContent:m.res.scores.map(s=>s.join('-')).join(' / ')}):m.bye?h('small',{textContent:'1回戦免除'}):null);
+}
+function trRoundName(br,r){const left=br.rounds.length-r;return left===1?'決勝':left===2?'準決勝':left===3?'準々決勝':`${r+1}回戦`}
+const trTree=(t)=>h('div',{className:'trtree'},...t.bracket.rounds.map((round,r)=>h('div',{className:'trcol'},h('h3',{textContent:trRoundName(t.bracket,r)}),h('div',{},...round.map(m=>trBox(t,m))))));
+const trFmtRatio=(n,d)=>d===0?(n>0?'∞':'-'):(n/d).toFixed(3);
+function trTable(t,gi){
+  const head=['チーム名','試合','勝','敗','勝ち点','勝率','得セット','失セット','セット率','総得点','総失点','得点率'];
+  const rows=trStandings(t,gi);
+  return h('div',{className:'tbl'},h('table',{},h('tr',{},...head.map(x=>h('th',{textContent:x}))),
+    ...rows.map((x,i)=>h('tr',{className:x.id===0?'sum':''},h('td',{},h('span',{textContent:`${i+1} `}),trDot(t.teams[x.id]),h('span',{textContent:t.teams[x.id].name})),
+      ...[x.p,x.w,x.l,x.pts,x.p?(x.w/x.p).toFixed(3):'-',x.sw,x.sl,trFmtRatio(x.sw,x.sl),x.pf,x.pa,trFmtRatio(x.pf,x.pa)].map(v=>h('td',{textContent:v}))))));
+}
+function trCross(t,gi){ // 対戦結果(星取表): 行のチームから見たセット数
+  const ids=trStandings(t,gi).map(x=>x.id);
+  return h('div',{className:'tbl'},h('table',{},h('tr',{},h('th',{textContent:'対戦結果'}),...ids.map(id=>h('th',{textContent:t.teams[id].name.slice(0,4)}))),
+    ...ids.map(a=>h('tr',{className:a===0?'sum':''},h('td',{textContent:t.teams[a].name}),...ids.map(b=>{
+      if(a===b)return h('td',{textContent:'＼'});
+      const r=t.matches.filter(m=>m.res&&((m.a===a&&m.b===b)||(m.a===b&&m.b===a))).map(m=>{const i=m.a===a?0:1;return `${m.res.sets[i]>m.res.sets[1-i]?'○':'●'}${m.res.sets[i]}-${m.res.sets[1-i]}`});
+      return h('td',{textContent:r.join(' ')||'-'})})))));
+}
+function trSchedList(t){
+  const rounds=[...new Set(t.matches.map(m=>m.r))].sort((a,b)=>a-b);
+  const block=(title,list,open)=>h('details',{open},h('summary',{textContent:title}),...list.map(m=>h('div',{},t.leagues===2?h('small',{textContent:'AB'[m.g]+'リーグ'}):null,trBox(t,m))));
+  const next=rounds.filter(r=>t.matches.some(m=>m.r===r&&!m.res)),done=rounds.filter(r=>t.matches.every(m=>m.r!==r||m.res)).reverse();
+  const of=(r)=>t.matches.filter(m=>m.r===r).sort((a,b)=>(b.a===0||b.b===0)-(a.a===0||a.b===0)||a.g-b.g);
+  return h('div',{},h('h2',{textContent:'今後の対戦予定'}),...(next.length?next.map((r,i)=>block(`第${r+1}節`,of(r),i===0)):[h('p',{className:'note',textContent:'すべて終了しました。'})]),
+    h('h2',{textContent:'試合結果'}),...(done.length?done.map((r,i)=>block(`第${r+1}節`,of(r),i===0)):[h('p',{className:'note',textContent:'まだありません。'})]));
+}
+const trRankOf=(t,id)=>{const g=t.groups.findIndex(x=>x.includes(id));return {g,rank:trStandings(t,g).findIndex(x=>x.id===id)+1}};
+function trCsView(t){
+  if(!t.csSeeds)return h('div',{},h('p',{className:'note',textContent:`リーグ戦が終わると、各リーグの上位${trQualCount(t.groups[0].length)}チームでCSを開催します。今の順位ではここまでが進出圏です。`}),
+    ...t.groups.map((g,gi)=>h('div',{className:'list'},...trStandings(t,gi).slice(0,trQualCount(g.length)).map((x,i)=>h('p',{className:'note',textContent:`${t.leagues===2?'AB'[gi]+'リーグ':''}${i+1}位　${t.teams[x.id].name}`})))));
+  const seeds=t.csSeeds.flatMap((g,gi)=>g.map((id,i)=>({id,gi,rank:i+1}))).sort((a,b)=>a.rank-b.rank||a.gi-b.gi);
+  return h('div',{},h('h2',{textContent:'CS進出チーム'}),h('div',{className:'tbl trcs'},h('table',{},h('tr',{},...['シード','チーム名','リーグ順位'].map(x=>h('th',{textContent:x}))),
+      ...seeds.map((s,i)=>h('tr',{className:s.id===0?'sum':''},h('td',{textContent:i+1}),h('td',{},trDot(t.teams[s.id]),h('span',{textContent:t.teams[s.id].name})),h('td',{textContent:`${t.leagues===2?'AB'[s.gi]+'リーグ ':''}${s.rank}位`}))))),
+    h('h2',{textContent:'CSトーナメント表'}),trTree(t));
+}
+function trTeamList(t){
+  return h('div',{className:'list'},...t.teams.map(tm=>btn('',()=>trTeam(t.id,tm.id),'trteam')).map((b,i)=>{const tm=t.teams[i];
+    b.replaceChildren(trDot(tm),h('span',{textContent:tm.name}),h('small',{textContent:tm.id===0?'あなた':`${TR_STR[tm.str][0]}・${TR_TYPE[tm.type]}`}));return b}));
+}
+function trTeam(tid,id){
+  const t=trGet(tid);if(!t)return trHome();const tm=t.teams[id];
+  const input=h('input',{value:tm.name,maxLength:10,onchange:()=>{const v=input.value.trim();if(v){tm.name=v.slice(0,10);trPut(t)}input.value=tm.name}});
+  trShow(btn('大会へ戻る',()=>{const v=input.value.trim();if(id!==0&&v){tm.name=v.slice(0,10);trPut(t)}trView(tid,'teams')},'go'),
+    id===0?h('h1',{textContent:tm.name}):h('label',{className:'f'},h('span',{textContent:'チーム名'}),input),
+    h('p',{className:'note',textContent:id===0?'大会開始時点の選手データです。':`${TR_STR[tm.str][0]}・${TR_TYPE[tm.type]}　チーム名は変更できます。`}),
+    h('div',{className:'tbl'},h('table',{},h('tr',{},h('th',{textContent:'選手'}),h('th',{textContent:'位置'}),...SK.map(x=>h('th',{textContent:x.slice(0,3)})),h('th',{textContent:'スタイル'})),
+      ...tm.players.map((p,i)=>tm.reg.includes(i)?h('tr',{},h('td',{textContent:`${p.num} ${p.name}`}),h('td',{textContent:p.pos}),...p.sk.map(v=>h('td',{textContent:v})),h('td',{textContent:STYLES[p.style][0]})):null).filter(Boolean))));
+  sheet.scrollTop=0;
+}
+function trView(id,tab){
+  const t=trGet(id);if(!t)return trHome();
+  trLeaveMatch();
+  if(t.phase!=='done'&&!trPending(t).length){trSettle(t);trPut(t)}
+  const tabs=t.type==='knock'?[['cup','トーナメント表'],['teams','チーム']]:[['table','順位表'],['games','対戦'],...(t.cs?[['cs','CS']]:[]),['teams','チーム']];
+  if(!tabs.some(x=>x[0]===tab))tab=t.type==='knock'?'cup':t.phase!=='league'&&t.cs?'cs':'table';
+  const champ=t.phase==='done'?(t.champion!==null?h('div',{className:'trchamp'},h('small',{textContent:'優勝'}),h('b',{textContent:t.teams[t.champion].name}),t.champion===0?h('span',{textContent:'🏆 おめでとう!'}):null):
+    h('div',{className:'trchamp'},h('small',{textContent:'各リーグの1位'}),...t.groups.map((g,gi)=>h('b',{textContent:`${'AB'[gi]}: ${t.teams[trStandings(t,gi)[0].id].name}`})))):null;
+  const mine=trMine(t),saved=loadMatch(trMatchKey(t.id)),resumable=saved&&saved.tm&&mine&&saved.tm.mid===mine.id;
+  const stage=t.phase==='league'?`第${Math.min(...trPending(t).map(m=>m.r))+1}節`:t.phase==='done'?'':`${t.phase==='cs'?'CS ':''}${trRoundName(t.bracket,t.bracket.rounds.findIndex(r=>r.includes(trPending(t)[0])))}`;
+  let next=null;
+  if(t.phase!=='done'){
+    if(mine){const foe=t.teams[mine.a===0?mine.b:mine.a];
+      next=h('div',{className:'trnext'},h('small',{textContent:`${stage}　あなたの試合`}),h('div',{},trDot(t.teams[0]),h('b',{textContent:t.teams[0].name}),h('i',{textContent:'vs'}),trDot(foe),h('b',{textContent:foe.name})),
+        h('small',{textContent:foe.str?`${TR_STR[foe.str][0]}・${TR_TYPE[foe.type]}`:''}),
+        resumable?btn(`▶ 中断した試合を再開(${saved.next==='finish'?'結果へ':`第${saved.setNo+(saved.next==='newset'?1:0)}セット`})`,()=>trResume(t),'go start'):btn('🏐 試合する',()=>trPlay(t,mine.id),'go start'));
+    }else{const alive=trAlive(t);
+      next=h('div',{className:'trnext'},h('small',{textContent:`${stage}　${alive?'あなたのチームは今回は試合がありません':'あなたのチームは敗退・進出ならず'}`}),
+        h('div',{className:'row'},btn('次へ進める',()=>{trRunRound(t);trPut(t);trView(id,tab)},'go'),alive?null:btn('最後まで進める',()=>{trRunAll(t);trPut(t);trView(id)})));
+    }
+  }
+  const groups=(f)=>t.groups.map((g,gi)=>h('div',{},h('h2',{textContent:t.leagues===2?'AB'[gi]+'リーグ':'リーグ'}),f(t,gi)));
+  const body=tab==='table'?h('div',{},...groups(trTable),h('p',{className:'note',textContent:'順位は 勝ち点 → 勝率 → セット率 → 得点率 の順。表は横にスクロールできます。'})):
+    tab==='games'?h('div',{},...groups(trCross),trSchedList(t)):tab==='cs'?trCsView(t):tab==='cup'?h('div',{},trTree(t),h('p',{className:'note',textContent:'表は横にスクロールできます。'})):trTeamList(t);
+  trShow(btn('大会一覧へ',trHome),h('h1',{textContent:t.type==='knock'?'トーナメント戦':'総当たりリーグ戦'}),h('p',{className:'note',textContent:trLabel(t)}),champ,next,
+    h('div',{className:'seg trtabs'},...tabs.map(([k,l])=>btn(l,()=>trView(id,k),k===tab?'on':''))),body);
+}
 </script>
 
 </body></html>

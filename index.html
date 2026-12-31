@@ -329,6 +329,36 @@ body.eco .home::before,body.eco .home svg,body.eco .home h1,body.eco .home i,bod
 .sheet .tbl{max-height:none}
 button.trteam{display:flex;align-items:center;gap:4px}button.trteam span{flex:1}button.trteam small{color:var(--mute);font-size:11px}
 .sheet .trcs th,.sheet .trcs td{text-align:left}
+/* ホーム画面(明るい配色) */
+.sheet:has(>.home){--fg:#14213d;--mute:#4b5c7e;color:var(--fg);color-scheme:light;background:linear-gradient(180deg,#cfe4ff 0,#e9f2ff 40%,#f6f9ff 100%)}
+.sheet:has(>.home) .home{background:radial-gradient(120% 90% at 50% 0,#2b55a8,#0e2050);margin:0 0 10px;padding:10px 0 8px;box-shadow:0 6px 18px rgba(20,45,100,.28)}
+.sheet:has(>.home) .home svg{width:50px;height:50px}.sheet:has(>.home) .home h1{font-size:clamp(24px,7.8vw,38px)}.sheet:has(>.home) .home p{margin:0}
+.sheet:has(>.home) button{color:#14213d;background:#fff;border:1.5px solid #b9cbeb;box-shadow:0 2px 0 #c4d3ee}
+.sheet:has(>.home) button.on{color:#fff;background:linear-gradient(180deg,#3b7bf0,#1f55c8);border-color:#1f55c8;box-shadow:0 2px 0 #163f96}
+.sheet:has(>.home) button.go{color:#2b0d00;background:linear-gradient(180deg,#ffb15c,#f7743f);border-color:#e8692f}
+.sheet:has(>.home) button.primary{color:#fff;background:#1f55c8;border-color:#1f55c8;width:100%}
+.sheet:has(>.home) button.warn{color:#fff;background:#d8303f;border-color:#d8303f}
+.sheet:has(>.home) .htabs{position:sticky;top:-16px;z-index:3;display:grid;grid-template-columns:repeat(4,1fr);gap:5px;padding:8px 0;background:#dcebff;margin:0 -16px 4px;padding-left:16px;padding-right:16px}
+.sheet:has(>.home) .htabs button{white-space:pre-line;font-size:clamp(10px,2.8vw,12px);line-height:1.5;padding:6px 0;min-width:0}
+.sheet:has(>.home) .card{background:#fff;border:1px solid #d3e0f6;border-radius:16px;padding:12px;margin:10px 0;box-shadow:0 3px 12px rgba(30,60,120,.10)}
+.sheet:has(>.home) .card h2{margin:0 0 8px;font-size:16px;letter-spacing:.04em;color:#14213d;border-left:5px solid #f7743f;padding-left:8px}
+.sheet:has(>.home) .card h3{margin:10px 0 5px;font-size:12px;color:var(--mute)}
+.sheet:has(>.home) .card h2+h3{margin-top:0}
+.sheet:has(>.home) .note.center{text-align:center}
+.sheet:has(>.home) .teams{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+.sheet:has(>.home) .card.team{margin:0;display:flex;flex-direction:column;gap:6px;align-items:center;min-width:0}
+.sheet:has(>.home) .tname{display:flex;align-items:center;gap:6px;max-width:100%}.sheet:has(>.home) .tname b{font-size:16px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.udot{display:inline-block;width:16px;height:16px;border-radius:50%;border:2px solid #8fa3c8;flex:none}
+.sheet:has(>.home) .card.team small{color:var(--mute)}
+.sheet:has(>.home) .tg{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid #e4ecfa}
+.sheet:has(>.home) .tg:last-child{border-bottom:0}.sheet:has(>.home) .tg button{min-width:72px;flex:none}
+.sheet:has(>.home) .uni{background:none;padding:0;margin:0}.sheet:has(>.home) .sw button{color:#fff;text-shadow:0 1px 3px #000,0 0 2px #000}
+.sheet:has(>.home) .sw button.on{border:3px solid #14213d;box-shadow:0 0 0 2px #ffd23f}
+.sheet:has(>.home) select{background:#fff;color:#14213d;border:1.5px solid #b9cbeb;border-radius:8px;padding:8px;width:100%;margin-top:6px}
+.sheet:has(>.home) details summary{background:#fff;border:1px solid #d3e0f6}
+.sheet:has(>.home) .hist>div{color:#fff}
+.sheet:has(>.home) .helps{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
+.sw button,.sw button.on{color:#fff;text-shadow:0 1px 3px #000}
 </style>
 <div id="app"><div id="tags" hidden></div><div id="score" hidden></div><div id="msg"></div><div id="tut" hidden></div><div id="marks"></div><div id="ring" hidden></div><div id="pow" hidden><i></i></div><div id="fb"></div><div id="cele" hidden></div><div id="sp" hidden></div><div id="spchip" hidden></div><div id="judge" hidden></div><div id="grade" hidden></div><div id="note" hidden></div><div id="info" hidden></div><div id="buff" hidden></div><div id="renda" hidden>連打！</div><div id="tools" hidden></div><div id="stick" hidden><i></i></div><button id="act" type="button" class="go" hidden></button><div id="dock"></div><div id="to" hidden></div><div id="sheet" class="sheet" hidden></div></div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
@@ -507,7 +537,7 @@ function squadScreen(picks){
     sheet.replaceChildren(btn('戻る',()=>{const id=G.tm&&G.tm.tid;menu();if(id)trView(id)}),steps(0),h('h2',{textContent:NAMES[0]+' vs '+NAMES[1]}),
       h('div',{className:'counter'},h('b',{className:q.size===14?'ok':'',textContent:`${q.size}/14人`}),...Object.entries(SQUAD_NEED).map(([pos,n])=>h('span',{className:'pb p'+pos+(count(pos)<n?' lack':''),textContent:`${pos} ${count(pos)}`}))),
       h('div',{className:'seg'},btn('おまかせで選ぶ',()=>{q=new Set(aiSquad(0));draw()}),btn('全部はずす',()=>{q=new Set();draw()})),
-      h('p',{className:'note',textContent:`登録選手${reg.length}人から、この試合のロスター14人を選びます。${G.tm?'大会のチームは開始時のまま固定です。':'登録の変更はホームの「編集」で。'}`}),...groups,h('div',{className:'foot'},next));sheet.scrollTop=y};
+      h('p',{className:'note',textContent:`登録選手${reg.length}人から、この試合のロスター14人を選びます。${G.tm?'大会のチームは開始時のまま固定です。':'登録の変更はホームの「チーム編集」で。'}`}),...groups,h('div',{className:'foot'},next));sheet.scrollTop=y};
   sheet.scrollTop=0;draw();sheet.hidden=false;
 }
 // T があるときは第2セット以降(選んだ14人から組み直す)。コートの図で位置をタップして入れ替える
@@ -2524,7 +2554,7 @@ const HOWTO=()=>[
     ['ブロック',[['マーク','トスが上がる前に、打ちそうな相手をタップ。'],['ジャンプ','打つ直前に、もう一度タップ。'],['当たり方','結果は確率ではなく物理演算です。球の速さと角度、手のどこに当たったか、ブロック力で決まります。指先や手の外側は弾かれやすくなります。'],['ぴったり','ブロックアウトされず、ワンタッチでコートに残ります(シャットになることも)。ただし相手の強打は、球の勢いと当たり方しだいで大きく弾かれます。']]],
     ['ブロックの付き方(両チーム共通)',[['Aパス','平行トスは、マークなしだとほぼ追いつきません。マークしていても、クイックを見てから飛ぶので遅れて低くなります。それ以外は間に合います。'],['Bパス','平行トスをマークしていないと、遅れ気味で2枚の間が空きます。それ以外はきれいに2枚。'],['Cパス','マークに関係なく3枚。'],['締めたブロック','ミドルが間に合い、読みが当たった時(Cパスの3枚はいつも)は、ブロッカーの間を締めるので、間は抜けません。平行トスと、マークが外れた時は対象外。上と外側は抜けることがあります。'],['Aセミ','レフトをマークしていないと、Aセミへのブロックは1枚。'],['1人時間差','ミドルをマークしていないと、Aクイックのタイミングでミドルが跳んでしまいノーブロック。'],['コンビ','マーク(読み)した選手にトスが上がらないと、ブロックは1枚。'],['スピードスター','ミドルなら平行トスに間に合いやすいです。マークしていれば、Aパスでもきれいに2枚。']]]]],
   ['チーム',[
-    ['メンバー',[['大会モード','ホームの「大会モード」で、総当たりリーグ戦(CSあり/なし)かトーナメント戦。自分の試合は操作し、相手どうしの試合は自動で進みます。チームと選手は大会開始時のまま固定で、保存して続きから遊べます。'],['登録','ホームの「編集」で14〜20人を登録します(外した選手は登録外)。'],['ロスター','試合前に登録選手から14人を選び、スタメン7人(6人+リベロ)を決めます。第2セットからは組み直せます。'],['CONDITION','試合ごとに、登録選手から2人が▲GOOD CONDITION(全能力+1)、2人が▼BAD CONDITION(全能力-1)。ロスター選びの画面で分かります。']]],
+    ['メンバー',[['大会モード','ホームの「大会モード」タブで、総当たりリーグ戦(CSあり/なし)かトーナメント戦。自分の試合は操作し、相手どうしの試合は自動で進みます。チームと選手は大会開始時のまま固定で、保存して続きから遊べます。'],['登録','ホームの「チーム編集」タブで14〜20人を登録します(外した選手は登録外)。'],['ロスター','試合前に登録選手から14人を選び、スタメン7人(6人+リベロ)を決めます。第2セットからは組み直せます。'],['CONDITION','試合ごとに、登録選手から2人が▲GOOD CONDITION(全能力+1)、2人が▼BAD CONDITION(全能力-1)。ロスター選びの画面で分かります。']]],
     ['交代',[['回数','1セット8回まで。一度出て下がった選手は、そのセットは戻れません。'],['リベロ','リベロ同士は何度でも。'],['2枚替え','前衛のセッターをOPかOHに、後衛のOPをセッターに。役割も入れ替わります。'],['リリーフサーバー','サーブだけの交代。そのサーブのレシーブはBパス以下。'],['リリーフレシーバー','サーブを打ち終えた後衛のOHを控えのOHに交代。前衛に回るまでレシーブ+3。リベロとは交代できません。']]],
     ['タイムアウト',[['回数','1セット2回。「☰ メニュー」の上から取ります。'],['効果','取ったチームだけ体力+30。その後3ラリーは全能力+2(10なら12)。'],['画面','5秒間のタイムアウト画面。その間に交代・スタッツ・相手の情報・遊び方を見られます(見ている間は止まります)。']]],
     ['体力',[['減る','ジャンプや連打で減ります。20を下回ると全能力-3、名前の下に赤い！。'],['戻る','ベンチの選手は1ラリーで10回復。'],['不振','10打数以上で決定率20%未満は、体力の減りが5に。名前の下に青い↓。']]]]],
@@ -2535,8 +2565,8 @@ const HOWTO=()=>[
     ['チャレンジ(イン/アウト)',[['対象','サイドラインかエンドラインから5cm以内に落ちた球。'],['回数','1セットに各チーム2回。成功すれば減りません。'],['判定','「チャレンジする」を選ぶと判定映像が流れます。']]],
     ['相手の作戦',[['サーブ','ビッグサーバーはサーブをミスしません。'],['コンビ','A・Bパスの時、50%で使ってきます。'],['打ち分け','相手もフェイントとロールショットを使います。守備の空いた所を狙います。'],['分析','1セット目の10点ごろから、あなたがよく打つコースに守備とブロックを寄せ、よく打つ選手をマークします。'],['ブロックアウト','敵味方とも、スパイクがブロックに当たると、強打(ゲージ8割以上)は20%(サイドか奥)、それ以外は10%(サイド)でブロックアウト。残りは当たり方しだい(物理演算)。テクニシャンはさらに35%。'],['二段トス','2本目を連打で拾い、落下の前に追いついていれば上げられます。追いながら札をタップして、レフト・ライト・バックライトを選びます。きれいに上がる確率はトスの能力しだい(0で10%、10で80%)。大きく割れるとチャンスボールになります。相手は3枚ブロックです。'],['サーブレシーブ','リベロと、選手の編集で「入る」にしたOH・OPが受けます(初期はOHだけ)。並びはローテーションの決まりに合わせて変わります。ミドルはオーバーで受けに行きません。'],['吸い込み','ブロックが吸い込むと、50%は落ちて失点、45%は拾えて、5%はタッチネットの反則になります。'],['返球とダイレクト','レシーブが大きく乱れると、そのまま相手コートへ返ることがあります。アタックライン内に返った球は、ダイレクトで打てます。'],['強打','相手の強打のディグは、ぴったりでも35%(パワーヒッターは70%)で大きく弾かれます。'],['交代','2枚替えは12点、リリーフは16点から。'],['タイムアウト','5点から使います。']]],
     ['一人称モード(開発中)',[['注意','うまく動かないことがあります。'],['操作','左下で移動、右下でレシーブ・ジャンプ・ブロック。打つ時は黄色の輪へ走ってジャンプし、長押し。']]],
-    ['練習とモード',[['チュートリアル','ホームの「チュートリアル」で、スパイク・トス・ブロック・レシーブ・サーブを1つずつ練習できます。'],['ソフトバレー','ホームの「ボール」で選ぶと、ボールが30%遅くなります。']]],
-    ['保存と音',[['保存','チーム名、選手、通算記録、結果、色の設定は、この端末のブラウザに保存されます。'],['コートの色','「設定」でコートの中と外の色を選べます。'],['中断','ホームの「中断した試合を再開」から、そのラリーの最初に戻れます。'],['遊び方','試合中は「☰ メニュー」→「遊び方」でいつでも読めます(読んでいる間は止まります)。'],['音','「設定」でまとめて消せます。出ない時はiPhoneの消音モードも確認してください。']]]]]];
+    ['練習とモード',[['チュートリアル','ホームの「チュートリアル」で、スパイク・トス・ブロック・レシーブ・サーブを1つずつ練習できます。'],['ソフトバレー','ホームの「設定」タブのボールで選ぶと、ボールが30%遅くなります。']]],
+    ['保存と音',[['保存','チーム名、選手、通算記録、結果、色の設定は、この端末のブラウザに保存されます。'],['コートの色','「設定」タブでコートの中と外の色を選べます。'],['中断','ホームの「中断した試合を再開」から、そのラリーの最初に戻れます。'],['遊び方','試合中は「☰ メニュー」→「遊び方」でいつでも読めます(読んでいる間は止まります)。'],['音','「設定」タブでまとめて消せます。出ない時はiPhoneの消音モードも確認してください。']]]]]];
 function howto(back=menu,tab=0){
   const data=HOWTO();
   sheet.replaceChildren(btn('戻る',back,'go'),h('h2',{textContent:'ナイスキーバレーの遊び方'}),
@@ -2550,7 +2580,7 @@ const LEVELS=[[3,'よわい'],['own','ふつう'],[8,'つよい'],[10,'とても
 function homeBall(){const e=h('div');e.innerHTML='<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#fcce18"/><path d="M50 4A46 46 0 0 1 93 34Q68 28 50 50Q46 24 50 4ZM93 66A46 46 0 0 1 40 95Q56 74 50 50Q72 70 93 66ZM6 66A46 46 0 0 1 16 20Q24 46 50 50Q22 52 6 66Z" fill="#15388c"/><circle cx="50" cy="50" r="46" fill="none" stroke="#fff" stroke-width="3"/><ellipse cx="34" cy="26" rx="13" ry="7" fill="#fff" opacity=".45" transform="rotate(-32 34 26)"/></svg>';return e.firstChild}
 function homeHead(){
   const sparks=[[8,14,0],[86,8,.4],[16,44,.7],[90,40,.2],[76,24,.9],[24,6,.5]].map(([x,y,d])=>h('i',{textContent:'✦',style:`left:${x}%;top:${y}%;animation-delay:${d}s;font-size:${12+d*10}px`}));
-  return h('header',{className:'home'},...sparks,homeBall(),h('h1',{textContent:'ナイスキーバレー'}),h('p',{textContent:'6 vs 6 3D VOLLEYBALL'}),h('div',{className:'vs'},h('span',{textContent:SEL.me==='r'?'ランダム':CNAMES[SEL.me]}),h('i',{textContent:'VS'}),h('span',{textContent:SEL.foe==='r'?'ランダム':CNAMES[SEL.foe]})));
+  return h('header',{className:'home'},...sparks,homeBall(),h('h1',{textContent:'ナイスキーバレー'}),h('p',{textContent:'6 vs 6 3D VOLLEYBALL'}));
 }
 function courtFields(redraw){
   const sw=(k,label)=>[h('p',{textContent:label}),h('div',{className:'sw'},...Object.entries(COURT_COLORS).map(([c,n])=>{
@@ -2558,24 +2588,12 @@ function courtFields(redraw){
     e.disabled=COURT[k==='in'?'out':'in']===c;return e}))];
   return [h('h2',{textContent:'コートの色'}),h('div',{className:'uni'},...sw('in','コートの中'),...sw('out','コートの外'))];
 }
-// 設定(音・名字表示・ユニフォームの色)
-function uniField(t){
+// ユニフォームの色(チーム編集で選ぶ)
+function uniField(t,redraw){
   const sw=(k,taken)=>h('div',{className:'sw'},...Object.entries(UNI_COLORS).map(([c,n])=>{
-    const e=btn(n,()=>{CUNI[t][k]=c;saveUni();useClubs(...ACT);settings()},CUNI[t][k]===c?'on':'');e.style.background=c;if(bright(c)>.6){e.style.color='#10203a';e.style.textShadow='none'}
+    const e=btn(n,()=>{CUNI[t][k]=c;saveUni();useClubs(...ACT);redraw()},CUNI[t][k]===c?'on':'');e.style.background=c;if(bright(c)>.6){e.style.color='#10203a';e.style.textShadow='none'}
     e.disabled=CUNI[t][k]!==c&&taken.includes(c);return e}));
-  return h('div',{className:'uni'},h('h3',{textContent:CNAMES[t]}),h('p',{textContent:'ユニフォーム'}),sw('main',[CUNI[t].lib]),h('p',{textContent:'リベロ'}),sw('lib',[CUNI[t].main]));
-}
-function settings(){
-  const y=sheet.scrollTop;
-  sheet.replaceChildren(btn('戻る',menu,'go'),h('h2',{textContent:'設定'}),
-    btn(soundOn?'音 ON':'音 OFF',()=>{soundOn=!soundOn;settings()},'wide'),
-    btn(bgmOn?'得点後の音楽 ON':'得点後の音楽 OFF',()=>{toggleBgm();settings()},'wide'),
-    btn(clapOn?'サーブ前の手拍子 ON':'サーブ前の手拍子 OFF',()=>{toggleClap();settings()},'wide'),
-    btn(tagsOn?'選手の名字表示 ON':'選手の名字表示 OFF',()=>{toggleTags();settings()},'wide'),
-    btn(eco?'省エネモード ON(30コマ・画質ひかえめ)':'省エネモード OFF',()=>{toggleEco();settings()},'wide'),
-    ...courtFields(settings),
-    h('h2',{textContent:'ユニフォームの色'}),h('p',{className:'note',textContent:'次の試合(再開した試合を含む)から反映されます。同じチームのリベロと同じ色は選べません。対戦する2チームが同じ色のときは、相手が別の色になります。'}),...CLUB_IDS.map(uniField));
-  sheet.hidden=false;sheet.scrollTop=y;
+  return h('div',{className:'uni'},h('p',{textContent:'ユニフォーム'}),sw('main',[CUNI[t].lib]),h('p',{textContent:'リベロ'}),sw('lib',[CUNI[t].main]));
 }
 // ---- 対戦カード ----
 const CLKEY='vb-club-v1';
@@ -2593,32 +2611,54 @@ function clubPick(k,draw){
   const other=SEL[k==='me'?'foe':'me'];
   return h('div',{className:'seg clubs'},...[...CLUB_IDS,'r'].map(c=>{const e=btn(c==='r'?'ランダム':CNAMES[c],()=>{SEL[k]=c;saveSel();draw()},SEL[k]===c?'on':'');e.disabled=c!=='r'&&c===other;return e}));
 }
+// ---- ホーム画面(4つのタブ) ----
+let HOMETAB='quick';
+const HOMETABS=[['quick','⚡','クイックマッチ'],['cup','🏆','大会モード'],['team','👥','チーム編集'],['set','⚙','設定']];
+const card=(title,...kids)=>h('section',{className:'card'},title?h('h2',{textContent:title}):null,...kids.filter(Boolean));
+const segRow=(items,cur,set,cls='')=>h('div',{className:'seg '+cls},...items.map(([k,l])=>btn(l,()=>set(k),k===cur?'on':'')));
+const sub2=(t)=>h('h3',{textContent:t});
+const BALLS=[[false,'ふつう'],[true,'ソフトバレー(30%遅い)']];
+function quickTab(draw){
+  const set=(f)=>(k)=>{f(k);draw()};
+  return [card('対戦カード',sub2('あなたのチーム'),clubPick('me',draw),sub2('相手チーム'),clubPick('foe',draw)),
+    card('ルール',sub2('試合形式'),segRow([['15x1','15点1セット'],['15x3','15点3セット'],['25x5','25点5セット']],G.fmt,set(k=>G.fmt=k)),
+      sub2('相手の強さ'),segRow(LEVELS,G.level,set(k=>G.level=k),'four'),h('p',{className:'note',textContent:G.level==='own'?'ふつう: 相手は「チーム編集」で設定した能力で戦います':`相手の全スキルが${G.level}になります`})),
+    btn('🏐 試合開始',()=>{unlockAudio();dealClubs();dealCond(0);squadScreen(loadPicks())},'go start'),
+    h('p',{className:'note center',textContent:`操作: ${G.mode==='fp'?'一人称(開発中)':'基本'}　ボール: ${G.soft?'ソフトバレー':'ふつう'}　(「設定」で変更)`}),
+    h('details',{},h('summary',{textContent:'過去10試合の結果'}),historyList())];
+}
+function teamTab(){
+  const dot=(c)=>h('i',{className:'udot',style:`background:${c}`});
+  return [h('div',{className:'teams'},...CLUB_IDS.map(t=>h('section',{className:'card team'},h('div',{className:'tname'},dot(CUNI[t].main),h('b',{textContent:CNAMES[t]})),
+      h('small',{textContent:`登録 ${regOf(t).length}人`}),btn('編集する',()=>roster(t),'primary')))),
+    h('p',{className:'note center',textContent:'チーム名・選手・登録・ユニフォームの色を変えられます。'}),
+    btn('📊 通算スタッツを見る',()=>showStats(0,true),'wide')];
+}
+function setTab(draw){
+  const who=h('select',{id:'who',onchange:()=>G.meIdx=+who.value},...ROSTER[0].map((p,i)=>h('option',{value:i,textContent:`${p.num} ${p.name}(${p.pos})`})));
+  who.value=G.meIdx;
+  const tg=(label,on,fn)=>h('div',{className:'tg'},h('span',{textContent:label}),btn(on?'ON':'OFF',()=>{fn();draw()},on?'on':''));
+  return [card('操作',sub2('操作モード'),segRow([['std','基本'],['fp','一人称(開発中)']],G.mode,k=>{G.mode=k;draw()}),
+      fp()?h('div',{},who,h('p',{className:'note',textContent:'試合が始まると横画面になります。左下で移動、右下でレシーブ・ジャンプ・ブロック。'})):null,
+      sub2('ボール'),segRow(BALLS,!!G.soft,k=>{G.soft=k;draw()})),
+    card('音',tg('すべての音',soundOn,()=>{soundOn=!soundOn}),tg('得点後の音楽',bgmOn,toggleBgm),tg('サーブ前の手拍子',clapOn,toggleClap)),
+    card('表示',tg('選手の名字表示',tagsOn,toggleTags),tg('省エネモード(30コマ・画質ひかえめ)',eco,toggleEco)),
+    h('section',{className:'card'},...courtFields(draw))];
+}
 function menu(){
   clearTimeout(introTimer);$('intro')?.remove();trLeaveMatch();
   endTutorial();endTimeout();G.vid=null;$('judge').hidden=true;$('sp').hidden=true;$('spchip').hidden=true;
   $('info').hidden=true;G.info=null;$('cele').hidden=true;G.phase='menu';if(G.me){G.me.m.neck.visible=true;G.me.m.arm.R.sh.visible=G.me.m.arm.L.sh.visible=true}clearUI();msg('');$('score').hidden=true;$('tools').hidden=true;setLandscape(false);
-  let fmt=G.fmt;
   useClubs(SEL.me==='r'?ACT[0]:SEL.me,SEL.foe==='r'?ACT[1]:SEL.foe);
-  const who=h('select',{id:'who',onchange:()=>G.meIdx=+who.value},...ROSTER[0].map((p,i)=>h('option',{value:i,textContent:`${p.num} ${p.name}(${p.pos})`})));
-  who.value=G.meIdx;
-  const seg=(items,cur,set,cls='')=>h('div',{className:'seg '+cls},...items.map(([k,l])=>btn(l,()=>{set(k);draw()},k===cur?'on':'')));
-  const lab=(t)=>h('h2',{textContent:t});
-  const draw=()=>{const y=sheet.scrollTop;sheet.replaceChildren(...[
-    homeHead(),
-    ...(()=>{const m=loadMatch();return m?[btn(`▶ 中断した試合を再開\n${m.next==='finish'?'結果を見る':m.next==='newset'?`第${m.setNo+1}セットから`:`第${m.setNo}セット ${m.score[0]}-${m.score[1]}`}`,()=>{unlockAudio();resumeMatch()},'go start resume'),
-      h('p',{className:'note',textContent:'新しい試合を始めると、この中断した試合は消えます。'})]:[]})(),
-    h('div',{className:'menu2'},btn('🏆 大会モード(リーグ戦・トーナメント)',()=>{unlockAudio();trHome()},'tutbtn trbtn'),btn('🎓 チュートリアル(スキル練習)',tutMenu,'tutbtn'),btn('📖 遊び方',()=>howto()),btn('⚙ 設定',()=>{sheet.scrollTop=0;settings()})),
-    lab('操作モード'),seg([['std','基本'],['fp','一人称(開発中)']],G.mode,k=>G.mode=k),
-    fp()?h('div',{},who,h('p',{className:'note',textContent:'試合が始まると横画面になります。スマホを横に持ってください。左下で移動、右下でレシーブ・ジャンプ・ブロック。'})):null,
-    lab('相手の強さ'),seg(LEVELS,G.level,k=>G.level=k,'four'),h('p',{className:'note',textContent:G.level==='own'?'ふつう: 相手の選手は「編集」で設定した能力(スキルレベル相当)で戦います':`相手の全スキルが${G.level}になります`}),
-    lab('ボール'),seg([[false,'ふつう'],[true,'ソフトバレー(30%遅い)']],!!G.soft,k=>G.soft=k),
-    lab('試合形式'),seg([['15x1','15点1セット'],['15x3','15点3セット'],['25x5','25点5セット']],fmt,k=>{fmt=k;G.fmt=k}),
-    lab('あなたのチーム'),clubPick('me',draw),lab('相手チーム'),clubPick('foe',draw),
-    btn('🏐 試合開始',()=>{unlockAudio();G.fmt=fmt;dealClubs();dealCond(0);squadScreen(loadPicks())},'go start'),
-    h('div',{className:'seg clubs'},...CLUB_IDS.map(c=>btn(CNAMES[c]+' 編集',()=>roster(c))),btn('通算スタッツ',()=>showStats(0,true))),
-    lab('過去10試合の結果'),historyList(),
-    soundOn?h('p',{className:'note',textContent:'♪ 画面をタップすると音楽が流れます。音は「設定」で消せます。'}):null,
-    ].filter(Boolean));sheet.scrollTop=y};
+  const draw=()=>{const y=sheet.scrollTop,m=loadMatch();
+    const body={quick:quickTab,cup:trTab,team:teamTab,set:setTab}[HOMETAB](draw);
+    sheet.replaceChildren(...[homeHead(),
+      m?btn(`▶ 中断した試合を再開\n${m.next==='finish'?'結果を見る':m.next==='newset'?`第${m.setNo+1}セットから`:`第${m.setNo}セット ${m.score[0]}-${m.score[1]}`}`,()=>{unlockAudio();resumeMatch()},'go start resume'):null,
+      m&&HOMETAB==='quick'?h('p',{className:'note center',textContent:'新しい試合を始めると、この中断した試合は消えます。'}):null,
+      h('nav',{className:'htabs'},...HOMETABS.map(([k,i,l])=>btn(`${i}\n${l}`,()=>{HOMETAB=k;sheet.scrollTop=0;draw()},k===HOMETAB?'on':''))),
+      ...body,
+      h('div',{className:'helps'},btn('🎓 チュートリアル',tutMenu),btn('📖 遊び方',()=>howto())),
+      ].filter(Boolean));sheet.scrollTop=y};
   sheet.scrollTop=0;draw();sheet.hidden=false;
 }
 function roster(t){
@@ -2632,7 +2672,8 @@ function roster(t){
         const tg=btn(on?'登録':'登録外',()=>{saveReg(t,on?reg.filter(x=>x!==i):[...reg,i].sort((a,b)=>a-b));draw()},on?'on':'');tg.disabled=locked;
         return h('div',{className:'reg'+(on?'':' out')},btn(`${p.num} ${p.name}${p.given?' '+p.given:''}　${p.pos}　${STYLES[p.style][0]}　${p.hand==='L'?'左':'右'}利き`,()=>edit(t,i)),tg)})))};
   draw();
-  sheet.replaceChildren(btn('戻る',menu,'go'),h('label',{className:'f'},h('span',{textContent:'チーム名'}),tn),h('h2',{textContent:'選手 20人(OH6・MB5・OP3・S3・L3)'}),body,
+  const uni=h('div'),drawUni=()=>uni.replaceChildren(uniField(t,drawUni));drawUni();
+  sheet.replaceChildren(btn('戻る',menu,'go'),h('label',{className:'f'},h('span',{textContent:'チーム名'}),tn),uni,h('h2',{textContent:'選手 20人(OH6・MB5・OP3・S3・L3)'}),body,
     btn('初期登録に戻す',()=>{const old=CLUBS[t];CLUBS[t]=defaults(t);old.forEach((p,i)=>{if(p.fixed){CLUBS[t][i].style=p.style;CLUBS[t][i].fixed=true}});save();saveReg(t,null);roster(t)},'wide'));
 }
 // プレースタイルは選手ごとに固定(変更不可)
@@ -2858,7 +2899,6 @@ renderer.setAnimationLoop((now)=>{
   G.drawn=false;render(dt)});
 // 裏に回したら音も止める
 document.addEventListener('visibilitychange',()=>{if(!AC)return;if(document.hidden)AC.suspend();else AC.resume()});
-menu();
 
 // ==== 大会モード(総当たりリーグ戦・トーナメント・CS) ====
 // 保存先は通常のチームデータと別(vb-tour-v1 ほか)。大会開始時にチームと選手を丸ごとコピーして固定する
@@ -3127,16 +3167,15 @@ const trDot=(tm)=>h('i',{className:'trdot',style:`background:${tm.color}`});
 const trLabel=(t)=>`${t.type==='knock'?'トーナメント':'リーグ戦'}・${t.n}チーム・BO${t.bo}${t.type==='league'?`・${t.times}回戦総当たり・${t.leagues}リーグ${t.cs?'・CSあり':''}`:''}`;
 const trDate=(x)=>{const d=new Date(x);return `${d.getMonth()+1}/${d.getDate()} ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`};
 const trStatus=(t)=>t.phase==='done'?'終了':!trAlive(t)?'敗退':t.phase==='cs'?'CS開催中':'進行中';
-function trHome(){
+function trHome(){HOMETAB='cup';menu()}
+function trTab(redraw){ // ホームの「大会モード」タブ
   const list=trAll();
-  trShow(btn('戻る',menu,'go'),h('h1',{textContent:'🏆 大会モード'}),
-    btn('＋ 新しい大会を作る',()=>trSetup(),'go start'),
-    h('h2',{textContent:'保存されている大会'}),
-    list.length?h('div',{className:'list'},...list.map(t=>{let armed=false;
-      const del=btn('削除',()=>{if(!armed){armed=true;del.textContent='本当に削除';del.classList.add('warn');return}trDelete(t.id);trHome()});
+  return [btn('＋ 新しい大会を作る',()=>{unlockAudio();trSetup()},'go start'),
+    card('保存されている大会',list.length?h('div',{className:'list'},...list.map(t=>{let armed=false;
+      const del=btn('削除',()=>{if(!armed){armed=true;del.textContent='本当に削除';del.classList.add('warn');return}trDelete(t.id);redraw()});
       return h('div',{className:'reg'},btn(`${trLabel(t)}\n${t.teams[0].name}　${trStatus(t)}　${trDate(t.created)}`,()=>trView(t.id),'trcard'),del)})):
-      h('p',{className:'note',textContent:'まだありません。大会は8件まで保存できます。'}));
-  sheet.scrollTop=0;
+      h('p',{className:'note',textContent:'まだありません。大会は8件まで保存できます。'})),
+    h('p',{className:'note center',textContent:'総当たりリーグ戦(CSあり・なし)とトーナメント戦で遊べます。操作とボールは「設定」の内容を使います。'})];
 }
 let trCfg={type:'league',n:8,bo:3,times:1,leagues:1,cs:true,club:0};
 function trSetup(){
@@ -3241,6 +3280,7 @@ function trView(id,tab){
   trShow(btn('大会一覧へ',trHome),h('h1',{textContent:t.type==='knock'?'トーナメント戦':'総当たりリーグ戦'}),h('p',{className:'note',textContent:trLabel(t)}),champ,next,
     h('div',{className:'seg trtabs'},...tabs.map(([k,l])=>btn(l,()=>trView(id,k),k===tab?'on':''))),body);
 }
+menu();
 </script>
 
 </body></html>

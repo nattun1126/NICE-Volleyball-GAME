@@ -359,6 +359,9 @@ button.trteam{display:flex;align-items:center;gap:4px}button.trteam span{flex:1}
 .sheet:has(>.home) .hist>div{color:#fff}
 .sheet:has(>.home) .helps{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:2px 0 6px}
 .sw button,.sw button.on{color:#fff;text-shadow:0 1px 3px #000}
+.home::before,.home h1{animation:none}
+.home svg{filter:none}
+.res .fx i{animation-iteration-count:5;animation-fill-mode:forwards}
 </style>
 <div id="app"><div id="tags" hidden></div><div id="score" hidden></div><div id="msg"></div><div id="tut" hidden></div><div id="marks"></div><div id="ring" hidden></div><div id="pow" hidden><i></i></div><div id="fb"></div><div id="cele" hidden></div><div id="sp" hidden></div><div id="spchip" hidden></div><div id="judge" hidden></div><div id="grade" hidden></div><div id="note" hidden></div><div id="info" hidden></div><div id="buff" hidden></div><div id="renda" hidden>連打！</div><div id="tools" hidden></div><div id="stick" hidden><i></i></div><button id="act" type="button" class="go" hidden></button><div id="dock"></div><div id="to" hidden></div><div id="sheet" class="sheet" hidden></div></div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
@@ -588,7 +591,7 @@ function showOpponent(){
 }
 function showConfig(){
   sheet.replaceChildren(tabBar('conf'),h('h2',{textContent:'設定'}),
-    btn(soundOn?'音 ON':'音 OFF',()=>{soundOn=!soundOn;showConfig()},'wide'),
+    btn(soundOn?'音 ON':'音 OFF',()=>{soundOn=!soundOn;if(soundOn)unlockAudio();showConfig()},'wide'),
     btn(bgmOn?'得点後の音楽 ON':'得点後の音楽 OFF',()=>{toggleBgm();showConfig()},'wide'),
     btn(clapOn?'サーブ前の手拍子 ON':'サーブ前の手拍子 OFF',()=>{toggleClap();showConfig()},'wide'),
     btn(tagsOn?'選手の名字表示 ON':'選手の名字表示 OFF',()=>{toggleTags();showConfig()},'wide'),
@@ -612,7 +615,8 @@ const camera=new THREE.PerspectiveCamera(45,1,0.1,200);
 scene.add(new THREE.HemisphereLight(0xffffff,0x52606e,2.1));
 const sun=new THREE.DirectionalLight(0xffffff,1.3);sun.position.set(4,14,7);scene.add(sun);
 function tex(w,h,fn){const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return t}
-const mat=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.75},o));
+const mat=(c,o={})=>{const {roughness,metalness,...k}=o;return new THREE.MeshLambertMaterial(Object.assign({color:c},k))};
+const vmat=new THREE.MeshLambertMaterial({vertexColors:true}); // まとめた形は頂点の色で塗る
 function box(w,h,d,m,x,y,z){const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);b.position.set(x,y,z);scene.add(b);return b}
 function plane(w,h,m,x,y,z,rx=0,ry=0){const p=new THREE.Mesh(new THREE.PlaneGeometry(w,h),m);p.position.set(x,y,z);p.rotation.set(rx,ry,0,'YXZ');scene.add(p);return p}
 const bright=(c)=>{const n=parseInt(c.slice(1),16);return ((n>>16)*.299+((n>>8)&255)*.587+(n&255)*.114)/255};
@@ -681,7 +685,7 @@ let paintCourt=()=>{},paintCrowd=()=>{};
   plane(17,1.4,new THREE.MeshBasicMaterial({map:boardTex}),0,.72,-14);
   plane(22,.75,new THREE.MeshBasicMaterial({map:boardTex}),-8.6,.4,0,0,Math.PI/2);plane(22,.75,new THREE.MeshBasicMaterial({map:boardTex}),8.6,.4,0,0,-Math.PI/2);
   // 観客(胴・頭・上げた腕)と階段席
-  const N=1100,torso=new THREE.InstancedMesh(new THREE.CapsuleGeometry(.16,.24,2,6),mat('#fff',{roughness:.9}),N),head=new THREE.InstancedMesh(new THREE.SphereGeometry(.115,7,5),mat('#fff',{roughness:.8}),N),arms=new THREE.InstancedMesh(new THREE.CapsuleGeometry(.04,.3,1,4),mat('#fff'),N*2);
+  const N=1100,torso=new THREE.InstancedMesh(new THREE.CapsuleGeometry(.16,.24,1,5),mat('#fff',{roughness:.9}),N),head=new THREE.InstancedMesh(new THREE.SphereGeometry(.115,6,4),mat('#fff',{roughness:.8}),N),arms=new THREE.InstancedMesh(new THREE.CapsuleGeometry(.04,.3,1,4),mat('#fff'),N*2);
   const seats=[];
   for(let row=0;row<7;row++){box(40,.5,1,mat(row%2?'#1a2440':'#202c4c'),0,.6+row*.62,-15.9-row*1.05);for(let i=0;i<80;i++)seats.push([-18+i*.46+rnd(-.08,.08),1.1+row*.62,-15.7-row*1.05,0])}
   for(const s of[-1,1])for(let row=0;row<5;row++){box(1,.5,34,mat(row%2?'#1a2440':'#202c4c'),s*(10.4+row*1.05),.55+row*.6,0);for(let i=0;i<54;i++)seats.push([s*(10.3+row*1.05),1.05+row*.6,-15+i*.55,s])}
@@ -701,6 +705,7 @@ let paintCourt=()=>{},paintCrowd=()=>{};
   plane(8,2.3,new THREE.MeshBasicMaterial({map:tex(1024,300,(g,W,H)=>{g.fillStyle='#0c1c40';g.fillRect(0,0,W,H);g.fillStyle='#ffd23f';g.font='italic 900 110px sans-serif';g.textAlign='center';g.fillText('INTERNATIONAL',W/2,135);g.fillStyle='#fff';g.fillText('MATCH',W/2,260)})}),0,7.6,-23);
   for(const x of[-12,-4,4,12]){box(2.6,.25,.5,mat('#111'),x,10,-18);plane(2.3,.18,new THREE.MeshBasicMaterial({color:'#fffbe8'}),x,9.95,-17.7)}
 })();
+mergeGroup(scene,false);
 // ボール: 独自デザイン(黄と紺の帯を組み合わせた12面+縫い目とディンプル)
 const ballTex=tex(1024,512,(g,W,H)=>{const img=g.createImageData(W,H),d=img.data;
   for(let y=0;y<H;y++){const th=y/H*Math.PI;for(let x=0;x<W;x++){const ph=x/W*Math.PI*2;
@@ -724,12 +729,20 @@ const ball3=(r,m,parent,x=0,y=0,z=0,sx=1,sy=1,sz=1,seg=10)=>{const s=new THREE.M
 const grp=(p,x=0,y=0,z=0)=>{const g=new THREE.Group();g.position.set(x,y,z);p.add(g);return g};
 const cache={};const smat=(c,r=.75)=>cache[c+r]||(cache[c+r]=mat(c,{roughness:r}));
 // 同じ関節内の同じ材質をまとめて描画回数を減らす
-function mergeGroup(g){
+function plain(m){return !!m.isMeshLambertMaterial&&!m.map&&!m.transparent&&!m.vertexColors&&m.side===0&&!m.emissive.getHex()}
+function mergeMeshes(g,m,list){ // listの形を1つにまとめてgに置く
+  const P=[],N=[],U=[],C=[];
+  for(const c of list){c.updateMatrix();const geo=c.geometry.index?c.geometry.toNonIndexed():c.geometry.clone();geo.applyMatrix4(c.matrix);const n=geo.attributes.position.count,a=geo.attributes;
+    for(let k=0;k<n*3;k++){P.push(a.position.array[k]);N.push(a.normal.array[k])}for(let k=0;k<n*2;k++)U.push(a.uv.array[k]);
+    const col=c.material.color;for(let k=0;k<n;k++)C.push(col.r,col.g,col.b);geo.dispose()}
+  const G2=new THREE.BufferGeometry();G2.setAttribute('position',new THREE.Float32BufferAttribute(P,3));G2.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));
+  if(m===vmat)G2.setAttribute('color',new THREE.Float32BufferAttribute(C,3));else G2.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));
+  g.add(new THREE.Mesh(G2,m));for(const c of list){g.remove(c);c.geometry.dispose()}
+}
+function mergeGroup(g,deep=true){
   const by=new Map();
-  for(const c of[...g.children]){if(c.isGroup){mergeGroup(c);continue}if(!c.isMesh||c.material.transparent||c.userData.keep)continue;(by.get(c.material)||by.set(c.material,[]).get(c.material)).push(c)}
-  for(const [m,list] of by){if(list.length<2)continue;const P=[],N=[],U=[];
-    for(const c of list){c.updateMatrix();const geo=c.geometry.index?c.geometry.toNonIndexed():c.geometry.clone();geo.applyMatrix4(c.matrix);P.push(...geo.attributes.position.array);N.push(...geo.attributes.normal.array);U.push(...geo.attributes.uv.array);geo.dispose();c.geometry.dispose();g.remove(c)}
-    const G2=new THREE.BufferGeometry();G2.setAttribute('position',new THREE.Float32BufferAttribute(P,3));G2.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));G2.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.add(new THREE.Mesh(G2,m))}
+  for(const c of[...g.children]){if(c.isGroup){if(deep)mergeGroup(c);continue}if(!c.isMesh||c.isInstancedMesh||c.material.transparent||c.userData.keep)continue;const k=plain(c.material)?vmat:c.material;(by.get(k)||by.set(k,[]).get(k)).push(c)}
+  for(const [m,list] of by)if(list.length>1)mergeMeshes(g,m,list);
 }
 function numberPlane(num,name,fg,back){
   const t=tex(128,128,(g)=>{g.fillStyle=fg;g.textAlign='center';if(back){g.font='bold 24px sans-serif';g.fillText(name,64,26)}g.font='900 '+(back?86:70)+'px sans-serif';g.fillText(num,64,back?110:90)});
@@ -762,26 +775,26 @@ function buildBody(p,team,kit){
   lathe([[0,-.14],[.08,-.13],[.14,-.07],[.152,0],[.138,.07],[.128,.1]],short,hips,0,1.08,.78);
   [-1,1].forEach(s=>ball3(.085,short,hips,s*.072,-.055,-.052,1,1.05,.85));
   const chest=grp(hips,0,.06,0);
-  lathe([[.128,0],[.122,.08],[.135,.17],[.166,.27],[.182,.35],[.178,.41],[.14,.47],[.075,.51],[.055,.52]],jersey,chest,0,1.06,.68,20);
-  lathe([[.131,0],[.133,.035]],trim,chest,.01,1.07,.7,20);
+  lathe([[.128,0],[.122,.08],[.135,.17],[.166,.27],[.182,.35],[.178,.41],[.14,.47],[.075,.51],[.055,.52]],jersey,chest,0,1.06,.68,14);
+  lathe([[.131,0],[.133,.035]],trim,chest,.01,1.07,.7,14);
   [-1,1].forEach(s=>{ball3(.075,jersey,chest,s*.13,.43,0,1.15,.75,.85);ball3(.062,jersey,chest,s*.065,.47,-.005,1.3,.55,.85)});
   const nb=numberPlane(p.num,p.name,fg,true);nb.position.set(0,.3,-.134);nb.rotation.y=Math.PI;chest.add(nb);
   const nf=numberPlane(p.num,'',fg,false);nf.scale.setScalar(.65);nf.position.set(0,.31,.132);chest.add(nf);
   const neck=grp(chest,0,.52,0);lathe([[.052,-.03],[.043,.02],[.044,.07],[.05,.11]],skin,neck);
   const head=grp(neck,0,.18,0);
   // 頭: 後頭部から顎へ絞った輪郭+顔
-  lathe([[0,-.122],[.034,-.117],[.062,-.094],[.085,-.052],[.097,0],[.1,.045],[.09,.088],[.062,.118],[0,.13]],skin,head,0,.95,1,20);
+  lathe([[0,-.122],[.034,-.117],[.062,-.094],[.085,-.052],[.097,0],[.1,.045],[.09,.088],[.062,.118],[0,.13]],skin,head,0,.95,1,14);
   [-1,1].forEach(s=>{ball3(.016,white,head,s*.036,.008,.087,1.2,.7,.5,8);ball3(.0085,eye,head,s*.035,.008,.096,1,1,.6,8);
     const br=ball3(.019,hair,head,s*.038,.033,.091,1.3,.22,.45,8);br.rotation.z=s*-.1;ball3(.026,skin,head,s*.096,-.004,-.002,.4,1.05,.75,8)});
   const nose=lathe([[.016,-.03],[.011,-.012],[.006,.02]],skin,head,-.01,1,1,8);nose.position.z=.096;
   ball3(.024,lip,head,0,-.058,.083,1,.3,.45,8);
-  const cap=(r,sy,tilt)=>{const m=new THREE.Mesh(new THREE.SphereGeometry(r,20,12,0,Math.PI*2,0,Math.PI*.52),hair);m.scale.set(.98,sy,1.04);m.rotation.x=tilt;m.position.set(0,.008,-.006);head.add(m);return m};
+  const cap=(r,sy,tilt)=>{const m=new THREE.Mesh(new THREE.SphereGeometry(r,14,8,0,Math.PI*2,0,Math.PI*.52),hair);m.scale.set(.98,sy,1.04);m.rotation.x=tilt;m.position.set(0,.008,-.006);head.add(m);return m};
   cap(.106,p.hair==='vshort'?1.2:1.34,-.5);ball3(.092,hair,head,0,-.002,-.022,1,1.05,.95);
   if(p.hair==='short')ball3(.075,hair,head,0,.09,.018,1.15,.5,1.1);
   if(p.hair==='bun')ball3(.052,hair,head,0,.08,-.115);
   if(p.hair==='pony'){ball3(.036,hair,head,0,.035,-.115);const c=lathe([[.006,-.13],[.035,-.05],[.042,.03],[.02,.12]],hair,head,-.075);c.position.z=-.158;c.rotation.x=.4}
   if(p.hair==='long'){ball3(.095,hair,head,0,-.08,-.055,1.05,1.6,.55)}
-  if(p.hair==='band'){const t=new THREE.Mesh(new THREE.TorusGeometry(.099,.012,6,28),smat('#fff'));t.rotation.x=Math.PI/2-.28;t.position.y=.052;t.scale.set(.98,1.02,1);head.add(t)}
+  if(p.hair==='band'){const t=new THREE.Mesh(new THREE.TorusGeometry(.099,.012,4,18),smat('#fff'));t.rotation.x=Math.PI/2-.28;t.position.y=.052;t.scale.set(.98,1.02,1);head.add(t)}
   const has=(k,s)=>(p.sup===k||p.sup==='both')&&(p.side==='both'||p.side===s);
   const arm={},leg={},long=kit&&kit.long;
   for(const [S,x] of[['R',-1],['L',1]]){ // 正面+zのとき右手は-x
@@ -797,7 +810,8 @@ function buildBody(p,team,kit){
     [.038,.047,.044,.033].forEach((len,f)=>{const i=x*(f-1.5);
       const b=grp(wr,i*.022,-.092,0);seg(b,.0095,len);const tip=grp(b,0,-len,0);seg(tip,.0083,len*.8);fingers.push({b,tip,spread:i})});
     const th=grp(wr,-x*.04,-.035,-.006);seg(th,.0115,.036);const tt=grp(th,0,-.036,0);seg(tt,.0098,.028);
-    arm[S]={sh,el,wr,fingers,th};
+    const mitt=new THREE.Mesh(new THREE.SphereGeometry(1,8,6),skin);mitt.scale.set(.04,.046,.016);mitt.position.set(0,-.122,0);mitt.visible=false;mitt.userData.keep=true;wr.add(mitt);
+    arm[S]={sh,el,wr,fingers,th,mitt};
     const hp=grp(hips,x*.09,-.06,0);
     lathe([[.047,-.44],[.056,-.38],[.075,-.24],[.09,-.1],[.087,0],[.05,.05]],long?short:skin,hp);
     lathe([[.082,-.19],[.092,-.13],[.096,-.03],[.07,.05]],short,hp);
@@ -859,7 +873,8 @@ class Actor{
   go(x,z){if(this===G.me&&G.phase==='rally'&&!this.auto)return;this.tgt.set(x,0,z)}
   jump(height,dur,delay=0){this.broad=false;this.jt=-delay;this.jd=dur;this.jh=height}
   tire(){this.st=Math.max(0,this.st-(this.slump?5:3));this.jumped=true}
-  detail(on){for(const S of['R','L']){const h=this.m.arm[S];h.fingers.forEach(f=>f.b.visible=on);h.th.visible=on}} // 控えは指を省略
+  detail(on){this.fine=on} // 控えは指を省略
+  hands(open){const on=this.fine!==false&&(open>0||(this===G.me&&fp()));for(const S of['R','L']){const h=this.m.arm[S];if(h.mitt.visible!==on)continue;h.mitt.visible=!on;h.th.visible=on;h.fingers.forEach(f=>f.b.visible=on)}}
   palm(name){ // 体の原点から見た打つ手の手のひら位置
     let p=POSE[name];const S=this.d.hand==='L'?'L':'R';if(S==='L')p=mirror(p);
     const m=this.m;m.root.position.set(0,0,0);m.root.rotation.y=this.face;m.hips.position.y=.98+p.y;m.chest.rotation.set(p.lean,p.twist,0);
@@ -890,6 +905,7 @@ class Actor{
       m.arm[S].sh.rotation.set(a[0],0,x*a[1]);m.arm[S].el.rotation.x=a[2];
       m.leg[S].hp.rotation.set(l[0],0,x*c.stance);m.leg[S].kn.rotation.x=l[1];m.leg[S].ft.rotation.set(-l[0]-l[1]>1?0:-l[0]-l[1],0,-x*c.stance)}
     const open=this.pose==='block'?1:['netUp','set','setUp','bow','hit'].includes(this.pose)?.6:0;
+    this.hands(open);
     for(const [S,x] of[['R',-1],['L',1]]){const h=m.arm[S];
       h.fingers.forEach(f=>{f.b.rotation.set((1-open)*.25,0,f.spread*(.03+open*.16));f.tip.rotation.x=(1-open)*.45+(this.pose==='block'?-.05:.08)});
       h.th.rotation.set(0,0,-x*(.35+open*.55));h.wr.rotation.x=this.pose==='block'?-.3:0;h.wr.scale.setScalar(this.pose==='block'?1.18:1.08)}
@@ -902,7 +918,7 @@ class Actor{
 function official(x,z,face,o){const m=buildBody(Object.assign({num:'',name:'',pos:'X',skin:'#e0b190',hair:'short',hcol:'#2a1c14',sup:'none',side:'both'},o),0,{top:o.top,bottom:'#1a1d26',long:true});
   m.root.position.set(x,o.y||0,z);m.root.rotation.y=face;scene.add(m.root);
   const set=(name)=>{const p=POSE[name]||POSE.idle;m.hips.position.y=.98+p.y;m.chest.rotation.x=p.lean;for(const [S,s] of[['R',-1],['L',1]]){const a=p[S],l=S==='R'?p.lr:p.ll;m.arm[S].sh.rotation.set(a[0],0,s*a[1]);m.arm[S].el.rotation.x=a[2];m.leg[S].hp.rotation.x=l[0];m.leg[S].kn.rotation.x=l[1]}};
-  set(o.pose||'idle');for(const S of['R','L']){m.arm[S].fingers.forEach(f=>f.b.visible=false);m.arm[S].th.visible=false}return {m,set}}
+  set(o.pose||'idle');for(const S of['R','L']){m.arm[S].fingers.forEach(f=>f.b.visible=false);m.arm[S].th.visible=false;m.arm[S].mitt.visible=true}return {m,set}}
 const referee=official(-6.25,0,Math.PI/2,{top:'#f4f4f4',y:1.32});
 official(6.2,0,-Math.PI/2,{top:'#f4f4f4'});
 for(const [x,z,f] of[[-5.8,10.4,2.6],[5.8,-10.4,-.5]]){const j=official(x,z,f,{top:'#e8ecf2',hair:'vshort'});const pole=box(.02,.5,.02,mat('#ddd'),x+.34,.95,z),flag=box(.3,.22,.01,mat('#e23b3b'),x+.49,1.08,z)}
@@ -963,7 +979,7 @@ let bgmOn=true;try{bgmOn=localStorage.getItem('vb-bgm-v1')!=='off'}catch(e){}
 let clapOn=true;try{clapOn=localStorage.getItem('vb-clap-v1')!=='off'}catch(e){}
 const toggleClap=()=>{clapOn=!clapOn;try{localStorage.setItem('vb-clap-v1',clapOn?'on':'off')}catch(e){}};
 const toggleBgm=()=>{bgmOn=!bgmOn;try{localStorage.setItem('vb-bgm-v1',bgmOn?'on':'off')}catch(e){}};
-function unlockAudio(){try{if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();noiseBuf=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}if(AC.state!=='running')AC.resume()}catch(e){AC=null}}
+function unlockAudio(){try{if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();noiseBuf=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}if(soundOn&&AC.state!=='running')AC.resume()}catch(e){AC=null}}
 for(const n of['pointerdown','touchend','click'])addEventListener(n,unlockAudio,true);
 addEventListener('click',()=>{Crowd.tapped=true}); // ボタン側の処理の後に実行される
 function env(node,gain,dur,delay,attack=.003){const g=AC.createGain(),t=AC.currentTime+delay;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(gain,t+attack);g.gain.exponentialRampToValueAtTime(.0001,t+dur);node.connect(g);g.connect(AC.destination);return t}
@@ -1075,6 +1091,7 @@ function homeStep(i,t){const m=Crowd.home,bar=Math.floor(i/16),s=i%16,root=HROOT
 }
 function crowdUpdate(dt,phase){
   if(!AC||AC.state!=='running')return;
+  if(!soundOn){AC.suspend();return}
   try{
     if(!Crowd.bus)crowdInit();
     const C=Crowd,now=AC.currentTime,inMatch=phase!=='menu';
@@ -2641,7 +2658,7 @@ function setTab(draw){
   return [card('操作',sub2('操作モード'),segRow([['std','基本'],['fp','一人称(開発中)']],G.mode,k=>{G.mode=k;draw()}),
       fp()?h('div',{},who,h('p',{className:'note',textContent:'試合が始まると横画面になります。左下で移動、右下でレシーブ・ジャンプ・ブロック。'})):null,
       sub2('ボール'),segRow(BALLS,!!G.soft,k=>{G.soft=k;draw()})),
-    card('音',tg('すべての音',soundOn,()=>{soundOn=!soundOn}),tg('得点後の音楽',bgmOn,toggleBgm),tg('サーブ前の手拍子',clapOn,toggleClap)),
+    card('音',tg('すべての音',soundOn,()=>{soundOn=!soundOn;if(soundOn)unlockAudio()}),tg('得点後の音楽',bgmOn,toggleBgm),tg('サーブ前の手拍子',clapOn,toggleClap)),
     card('表示',tg('選手の名字表示',tagsOn,toggleTags),tg('省エネモード(30コマ・画質ひかえめ)',eco,toggleEco)),
     h('section',{className:'card'},...courtFields(draw))];
 }
@@ -2895,10 +2912,10 @@ renderer.setAnimationLoop((now)=>{
   const busy=G.phase==='rally'||!!G.flight||!!G.input||!!G.vid,fps=eco||!busy?30:60;
   if(now-last<1000/fps-3)return;
   const dt=Math.min(.05,(now-last)/1000);last=now;if(G.manual)return;step(dt);
-  if(!sheet.hidden&&(G.phase==='menu'||G.phase==='select')){if(!G.drawn){render(dt);G.drawn=true}crowdUpdate(dt,G.phase);return} // 画面が隠れている間は3Dを描かない
+  if(!sheet.hidden){if(!G.drawn){render(dt);G.drawn=true}crowdUpdate(dt,G.phase);return} // 画面が隠れている間は3Dを描かない
   G.drawn=false;render(dt)});
 // 裏に回したら音も止める
-document.addEventListener('visibilitychange',()=>{if(!AC)return;if(document.hidden)AC.suspend();else AC.resume()});
+document.addEventListener('visibilitychange',()=>{if(!AC)return;if(document.hidden)AC.suspend();else if(soundOn)AC.resume()});
 
 // ==== 大会モード(総当たりリーグ戦・トーナメント・CS) ====
 // 保存先は通常のチームデータと別(vb-tour-v1 ほか)。大会開始時にチームと選手を丸ごとコピーして固定する

@@ -362,6 +362,34 @@ button.trteam{display:flex;align-items:center;gap:4px}button.trteam span{flex:1}
 .home::before,.home h1{animation:none}
 .home svg{filter:none}
 .res .fx i{animation-iteration-count:5;animation-fill-mode:forwards}
+/* お知らせカード */
+.nt{position:relative;overflow:hidden;border:1px solid rgba(255,255,255,.16);border-left:6px solid var(--t0);background:linear-gradient(110deg,rgba(6,12,28,.97) 55%,rgba(28,48,96,.95));box-shadow:0 6px 18px rgba(0,0,0,.45);animation:ntin .34s cubic-bezier(.2,1.3,.4,1) both}
+.nt.t1{border-left-color:var(--t1)}
+.nt.sub,.nt.hero{padding:0 0 8px;gap:6px}
+.nt.sub>b,.nt.hero>b{padding:4px 12px;font-size:13px;font-style:italic;font-weight:900;letter-spacing:.06em;color:#fff;background:linear-gradient(90deg,var(--t0),transparent 92%);text-shadow:0 1px 3px #000}
+.nt.t1.sub>b,.nt.t1.hero>b{background:linear-gradient(90deg,var(--t1),transparent 92%)}
+.nt.hero{border:2px solid var(--gold);border-left-width:6px;text-align:center}
+.nt.hero>b{font-size:23px;color:#ffe66b;text-shadow:0 0 12px #ff8a00,0 2px 0 #000}
+.nt.hero>span{padding:0 12px;font-weight:700}
+.nt.hero::after{content:'';position:absolute;top:0;bottom:0;width:34%;left:-40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent);animation:ntshine .8s .25s ease-out 1 forwards}
+.swap{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px;padding:0 10px}
+.swap .arw{font-style:normal;color:var(--gold);font-size:18px}
+.man{display:flex;align-items:center;gap:7px;min-width:0;position:relative}
+.man>div{min-width:0;text-align:left}
+.man b{display:block;font-size:15px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.man small{display:flex;align-items:center;gap:4px;font-size:9px;color:#c9d4ea;white-space:nowrap;overflow:hidden}
+.man em{flex:none;width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;transform:skewX(-8deg);font:800 italic 22px "Barlow Condensed",sans-serif;background:#fff;color:#0a1430}
+.man u{position:absolute;top:-7px;left:-4px;text-decoration:none;font-size:8px;font-weight:900;padding:0 4px;border-radius:4px;z-index:1}
+.man.out{opacity:.72}.man.out u{background:#ff5a6a;color:#fff}.man.out em{background:#8f9bb5}
+.man.in u{background:#4fe39a;color:#04231a}.man.in em{background:var(--gold)}
+.man.hero{justify-content:center;gap:12px}.man.hero em{width:52px;height:52px;font-size:34px;background:var(--gold)}.man.hero b{font-size:21px}.man.hero small{font-size:11px}
+.man .pb{font-style:normal;font-size:9px;padding:0 5px;border-radius:999px}
+.sheet td small.nat{display:block;font-size:9px;color:#ffd23f}
+@keyframes ntin{from{transform:translateX(-60px) skewX(-8deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes ntshine{to{left:120%}}
+@media (prefers-reduced-motion:reduce){.nt,.nt::after{animation:none!important}}
+.seg.trrank{flex-wrap:wrap}.seg.trrank>*{flex:1 0 30%}
+.trrank+.tbl th,.trrank+.tbl td{padding-left:5px;padding-right:5px}
 </style>
 <div id="app"><div id="tags" hidden></div><div id="score" hidden></div><div id="msg"></div><div id="tut" hidden></div><div id="marks"></div><div id="ring" hidden></div><div id="pow" hidden><i></i></div><div id="fb"></div><div id="cele" hidden></div><div id="sp" hidden></div><div id="spchip" hidden></div><div id="judge" hidden></div><div id="grade" hidden></div><div id="note" hidden></div><div id="info" hidden></div><div id="buff" hidden></div><div id="renda" hidden>連打！</div><div id="tools" hidden></div><div id="stick" hidden><i></i></div><button id="act" type="button" class="go" hidden></button><div id="dock"></div><div id="to" hidden></div><div id="sheet" class="sheet" hidden></div></div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
@@ -648,7 +676,7 @@ const CTKEY='vb-court-v1';
 const COURT_COLORS={'#ec8a5a':'オレンジ','#d9534f':'赤','#e8c04a':'黄','#3f9b57':'緑','#178f8c':'青緑','#2f6fc4':'青','#1d3a6b':'紺','#7b55b8':'紫','#d97f9d':'ピンク','#b98552':'木目色','#6b7280':'グレー','#2b2f36':'黒'};
 const COURT={in:'#ec8a5a',out:'#178f8c'};
 try{const c=JSON.parse(localStorage.getItem(CTKEY));for(const k of['in','out'])if(c&&COURT_COLORS[c[k]])COURT[k]=c[k]}catch(e){}
-let paintCourt=()=>{},paintCrowd=()=>{};
+let paintCourt=()=>{};
 (function arena(){
   const floorTex=(base,plank)=>tex(1024,1024,(g,W,H)=>{g.fillStyle=base;g.fillRect(0,0,W,H);
     if(plank)for(let x=0;x<W;x+=40){g.fillStyle=`rgba(${Math.random()<.5?255:0},${Math.random()<.5?220:0},0,${rnd(.02,.07)})`;g.fillRect(x,0,40,H);g.fillStyle='rgba(60,30,10,.28)';g.fillRect(x,0,1.5,H);for(let y=rnd(0,300);y<H;y+=rnd(220,420))g.fillRect(x,y,40,1.5)}
@@ -684,28 +712,141 @@ let paintCourt=()=>{},paintCrowd=()=>{};
   const led=(txt,c)=>new THREE.MeshBasicMaterial({map:tex(2048,96,(g,W,H)=>{const gr=g.createLinearGradient(0,0,W,0);gr.addColorStop(0,c);gr.addColorStop(.5,'#0b1430');gr.addColorStop(1,c);g.fillStyle=gr;g.fillRect(0,0,W,H);g.fillStyle='#fff';g.font='italic 900 52px sans-serif';for(let x=40;x<W;x+=660)g.fillText(txt,x,66)})});
   plane(17,1.4,new THREE.MeshBasicMaterial({map:boardTex}),0,.72,-14);
   plane(22,.75,new THREE.MeshBasicMaterial({map:boardTex}),-8.6,.4,0,0,Math.PI/2);plane(22,.75,new THREE.MeshBasicMaterial({map:boardTex}),8.6,.4,0,0,-Math.PI/2);
-  // 観客(胴・頭・上げた腕)と階段席
-  const N=1100,torso=new THREE.InstancedMesh(new THREE.CapsuleGeometry(.16,.24,1,5),mat('#fff',{roughness:.9}),N),head=new THREE.InstancedMesh(new THREE.SphereGeometry(.115,6,4),mat('#fff',{roughness:.8}),N),arms=new THREE.InstancedMesh(new THREE.CapsuleGeometry(.04,.3,1,4),mat('#fff'),N*2);
-  const seats=[];
-  for(let row=0;row<7;row++){box(40,.5,1,mat(row%2?'#1a2440':'#202c4c'),0,.6+row*.62,-15.9-row*1.05);for(let i=0;i<80;i++)seats.push([-18+i*.46+rnd(-.08,.08),1.1+row*.62,-15.7-row*1.05,0])}
-  for(const s of[-1,1])for(let row=0;row<5;row++){box(1,.5,34,mat(row%2?'#1a2440':'#202c4c'),s*(10.4+row*1.05),.55+row*.6,0);for(let i=0;i<54;i++)seats.push([s*(10.3+row*1.05),1.05+row*.6,-15+i*.55,s])}
-  seats.length=Math.min(seats.length,N);
-  const col=new THREE.Color(),skins=['#f1cfb3','#d9a882','#b98360','#8a5a3c'],shirts=['#1f4fd0','#d8303f','#f2f4f8','#ffd23f','#20242e','#2f9e75','#8d6bd8'];
-  const wear=seats.map(()=>Math.random()),other=seats.map(()=>shirts[Math.floor(rnd(0,shirts.length))]);
-  paintCrowd=()=>{seats.forEach((p,i)=>torso.setColorAt(i,col.set(wear[i]<.38?UNI[0].main:wear[i]<.76?UNI[1].main:other[i]).multiplyScalar(.72)));torso.instanceColor.needsUpdate=true};
-  seats.forEach((p,i)=>{torso.setColorAt(i,col.set(other[i]).multiplyScalar(.62));head.setColorAt(i,col.set(skins[i%4]).multiplyScalar(.75));arms.setColorAt(i*2,col.set(skins[i%4]).multiplyScalar(.7));arms.setColorAt(i*2+1,col)});
-  torso.count=head.count=seats.length;arms.count=seats.length*2;
-  [torso,head,arms].forEach(m=>{m.frustumCulled=false;scene.add(m)});
-  const M=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler(),one=V(1,1,1);
-  crowdAnim.draw=()=>{seats.forEach((p,i)=>{const up=crowdAnim.cheer>0&&(i*7)%5<3,bob=up?Math.abs(Math.sin(crowdAnim.t*9+i))*.14:0;
-      M.setPosition(p[0],p[1]+bob,p[2]);M.makeTranslation(p[0],p[1]+bob,p[2]);torso.setMatrixAt(i,M);M.makeTranslation(p[0],p[1]+.39+bob,p[2]);head.setMatrixAt(i,M);
-      for(const k of[0,1]){const sx=k?1:-1;e.set(0,0,up?sx*-.45:sx*.2);q.setFromEuler(e);M.compose(V(p[0]+(p[3]?0:sx*.21),p[1]+(up?.36:-.04)+bob,p[2]+(p[3]?sx*.21:0)),q,one);arms.setMatrixAt(i*2+k,M)}});
-    [torso,head,arms].forEach(m=>m.instanceMatrix.needsUpdate=true)};
-  crowdAnim.draw();
-  plane(8,2.3,new THREE.MeshBasicMaterial({map:tex(1024,300,(g,W,H)=>{g.fillStyle='#0c1c40';g.fillRect(0,0,W,H);g.fillStyle='#ffd23f';g.font='italic 900 110px sans-serif';g.textAlign='center';g.fillText('INTERNATIONAL',W/2,135);g.fillStyle='#fff';g.fillText('MATCH',W/2,260)})}),0,7.6,-23);
-  for(const x of[-12,-4,4,12]){box(2.6,.25,.5,mat('#111'),x,10,-18);plane(2.3,.18,new THREE.MeshBasicMaterial({color:'#fffbe8'}),x,9.95,-17.7)}
 })();
 mergeGroup(scene,false);
+// ---- 体育館と観客(5種類。試合ごとにランダム。すべて本作オリジナルの形) ----
+const GYM_NAMES=['市民体育館','大型アリーナ','ラウンドスタジアム','学校の体育館','国際アリーナ'];
+const crowd=(function(){
+  const N=1100,torso=new THREE.InstancedMesh(new THREE.CapsuleGeometry(.16,.24,1,5),mat('#fff'),N),head=new THREE.InstancedMesh(new THREE.SphereGeometry(.115,6,4),mat('#fff'),N),arms=new THREE.InstancedMesh(new THREE.CapsuleGeometry(.04,.3,1,4),mat('#fff'),N*2);
+  [torso,head,arms].forEach(m=>{m.frustumCulled=false;scene.add(m)});
+  return {N,torso,head,arms,seats:[],wear:[],other:[],side:[]};
+})();
+let gymGroup=null,gymNow=-1;
+function buildGym(type){
+  if(type===gymNow)return;
+  if(gymGroup){scene.remove(gymGroup);gymGroup.traverse(o=>{if(!o.isMesh)return;o.geometry.dispose();if(o.material!==vmat){if(o.material.map&&o.material.map!==boardTex)o.material.map.dispose();o.material.dispose()}})}
+  gymNow=type;const g=gymGroup=new THREE.Group(),seats=[],mats=new Map();
+  const M=(c)=>mats.get(c)||mats.set(c,mat(c)).get(c);
+  const lamp=new THREE.MeshBasicMaterial({color:'#fffbe8'});
+  const B=(w,h,d,c,x,y,z,ry=0)=>{const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),typeof c==='string'?M(c):c);b.position.set(x,y,z);b.rotation.y=ry;g.add(b);return b};
+  const sign=(w,h,map,x,y,z,ry=0)=>{const p=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map}));p.position.set(x,y,z);p.rotation.y=ry;g.add(p);return p};
+  const words=(w,h,bg,fg,list,size)=>tex(w,h,(c,W,H)=>{c.fillStyle=bg;c.fillRect(0,0,W,H);c.fillStyle=fg;c.font=`italic 900 ${size}px sans-serif`;c.textAlign='center';c.textBaseline='middle';list.forEach((t,i)=>c.fillText(t,W*(i+.5)/list.length,H/2+2,W/list.length-20))});
+  // 横一列の観客席。(cx,cz)が列の中央、yawは向き(0で手前向き)。step:段の色 / chair:背もたれの色
+  const row=(cx,cz,len,y,yaw,o={})=>{
+    const fx=Math.sin(yaw),fz=Math.cos(yaw),rx=Math.cos(yaw),rz=-Math.sin(yaw),gap=o.gap||.47,top=y-.34,n=Math.floor(len/gap);
+    if(o.step&&top>0){const low=o.low||0;B(len,top-low,1.05,o.step,cx,(top+low)/2,cz,yaw);if(o.edge)B(len,.05,.08,o.edge,cx+fx*.5,top,cz+fz*.5,yaw)}
+    for(let i=0;i<n;i++){const u=(i-(n-1)/2)*gap+rnd(-.05,.05),x=cx+rx*u,z=cz+rz*u;
+      if(o.chair)B(.38,.36,.06,o.chair,x-fx*.22,y-.14,z-fz*.22,yaw);
+      if(Math.random()<(o.fill??.93))seats.push([x,y,z,yaw])}
+    if(o.plank)B(len,.07,.4,o.plank,cx-fx*.05,top+.03,cz-fz*.05,yaw);
+  };
+  const rail=(cx,cz,len,y,yaw,c='#c5ccd8')=>{B(len,.06,.06,c,cx,y+.5,cz,yaw);for(let u=-len/2;u<=len/2+.01;u+=1.6)B(.05,.5,.05,c,cx+Math.cos(yaw)*u,y+.25,cz-Math.sin(yaw)*u)};
+  const floor=(c)=>{for(const s of[-1,1]){B(11,.02,52,c,s*14.05,-.025,0);B(17.1,.02,12,c,0,-.026,s*20)}};
+  const R=Math.PI/2;
+  if(type===0){ // 市民体育館: 木の長いす、クリーム色の壁と高窓
+    scene.background.set('#2a2620');
+    for(let r=0;r<6;r++)row(0,-15.8-r*1.05,32,1+r*.55,0,{step:r%2?'#8a5c35':'#9a6b3f',plank:'#c89a64',gap:.52,fill:.88});
+    for(const s of[-1,1]){for(let r=0;r<4;r++)row(s*(10.4+r*1.05),-3,23,.95+r*.55,-s*R,{step:r%2?'#8a5c35':'#9a6b3f',plank:'#c89a64',gap:.52,fill:.85});rail(s*9.85,-3,23,.35,R,'#8b93a1')}
+    B(46,11,.4,'#d8cdb4',0,5.5,-23.4);B(46,1.2,.1,'#a9794a',0,.6,-23.15);
+    for(const s of[-1,1])B(.4,11,46,'#cfc3a8',s*19.5,5.5,-2);
+    const win=tex(256,128,(c,W,H)=>{const gr=c.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#8fc4f2');gr.addColorStop(1,'#e8f4ff');c.fillStyle=gr;c.fillRect(0,0,W,H);c.strokeStyle='#5d6470';c.lineWidth=8;c.strokeRect(0,0,W,H);for(let x=64;x<W;x+=64){c.beginPath();c.moveTo(x,0);c.lineTo(x,H);c.stroke()}});
+    for(let x=-16;x<=16;x+=6.4)sign(4,1.7,x===-16?win:win.clone(),x,5.3,-23.18);
+    for(let x=-19.2;x<=19.3;x+=6.4)B(.35,11,.35,'#8d6a47',x,5.5,-23.1);
+    const bn=[['一球入魂','#f2f4f8','#14254d'],['ファイト！','#14254d','#ffd23f'],['全員バレー','#b5242f','#fff']];
+    bn.forEach(([t,bg,fg],i)=>sign(6.4,.85,words(512,68,bg,fg,[t],48),(i-1)*9,3.85,-22.9));
+    for(const x of[-10,0,10])B(2.4,.15,.6,lamp,x,8.4,-20);
+  }else if(type===1){ // 大型アリーナ: 2階建てのすり鉢形と帯ビジョン
+    scene.background.set('#070b18');floor('#151b2c');
+    const o=(r)=>({step:r%2?'#1a2444':'#212d52',chair:'#2456c8',edge:'#4a5a8c'});
+    for(let r=0;r<5;r++){row(0,-15.8-r*1.02,30,.95+r*.52,0,o(r))}
+    for(const s of[-1,1]){for(let r=0;r<4;r++)row(s*(10.4+r*1.02),-2.5,23,.95+r*.52,-s*R,o(r));
+      for(let r=0;r<4;r++)row(s*(16.5+r*.75),-18.5-r*.75,7,1.2+r*.6,-s*R/2,o(r))}
+    B(34,1.3,.5,'#0b0f1c',0,3.4,-21.1);
+    const led=words(2048,72,'#06123a','#7fe8ff',['ナイスキー！','NICE KEY VOLLEY','ナイスキー！','NICE KEY VOLLEY'],46);
+    sign(33.6,.75,led,0,3.55,-20.83);rail(0,-21,34,4,0,'#7f8bb0');
+    for(let r=0;r<5;r++)row(0,-21.8-r*.9,34,4.5+r*.62,0,{step:r%2?'#141c36':'#1a2444',low:2.8,chair:'#d8303f',edge:'#3c4a78'});
+    B(48,14,.4,'#0a0e1a',0,7,-27);
+    for(let x=-15;x<=15;x+=3)B(.7,.16,.2,lamp,x,2.9,-20.8);
+    for(const s of[-1,1]){B(.4,9,44,'#0a0e1a',s*20.5,4.5,-2);for(let z=-18;z<=8;z+=6.5)B(.12,.3,1.6,lamp,s*20.2,5.6,z)}
+  }else if(type===2){ // ラウンドスタジアム: コートを包む曲線のスタンド
+    scene.background.set('#170b12');floor('#2a1c26');
+    const cz=-1.5;
+    for(let r=0;r<8;r++){const rad=15+r*1.02,y=.95+r*.56;
+      for(let a=-70;a<70;a+=20){const m=(a+10)*Math.PI/180,len=2*rad*Math.sin(9*Math.PI/180)-.5;
+        row(Math.sin(m)*rad,cz-Math.cos(m)*rad,len,y,-m,{step:r%2?'#55202c':'#662a36',chair:r<4?'#d8303f':'#f0b429',edge:'#caa24a'});
+        const e=(a+20)*Math.PI/180;if(a<50)B(.55,y-.4,1.05,'#8c8f99',Math.sin(e)*rad,(y-.4)/2,cz-Math.cos(e)*rad,-e)}}
+    for(let a=-76;a<=76;a+=8){const m=a*Math.PI/180,rad=24;B(3.5,9,.4,a%16?'#3a1822':'#471e2a',Math.sin(m)*rad,4.5,cz-Math.cos(m)*rad,-m);B(3.4,.22,.12,lamp,Math.sin(m)*(rad-.3),6.2,cz-Math.cos(m)*(rad-.3),-m)}
+    for(let a=-48;a<=48;a+=48){const m=a*Math.PI/180;sign(5.6,.8,words(512,72,'#fff1c9','#8a1830',[a?'HOT ROUND':'ナイスキー杯'],46),Math.sin(m)*23.6,5.3,cz-Math.cos(m)*23.6,-m)}
+    for(const s of[-1,1])for(let r=0;r<3;r++)row(s*(10.4+r*1.05),5,10,.95+r*.55,-s*R,{step:'#662a36',chair:'#d8303f'});
+  }else if(type===3){ // 学校の体育館: 舞台と緞帳、2階ギャラリー、パイプいす
+    scene.background.set('#33322a');
+    B(16,1.15,3,'#a5713f',0,.575,-21);B(16.1,.1,.12,'#6f4723',0,1.16,-19.48);
+    const curtain=tex(512,256,(c,W,H)=>{for(let x=0;x<W;x+=32){const gr=c.createLinearGradient(x,0,x+32,0);gr.addColorStop(0,'#5e0f1c');gr.addColorStop(.5,'#b3233a');gr.addColorStop(1,'#5e0f1c');c.fillStyle=gr;c.fillRect(x,0,32,H)}c.fillStyle='#3d0a13';c.fillRect(0,0,W,44);c.fillStyle='#e8c04a';c.fillRect(0,44,W,8);
+      c.beginPath();for(let i=0;i<16;i++){const a=i*Math.PI/8,r=i%2?16:38;c.lineTo(W/2+Math.cos(a)*r,130+Math.sin(a)*r)}c.fill()});
+    sign(15,5.4,curtain,0,3.9,-22.5);
+    for(const s of[-1,1]){B(1.2,6.6,.6,'#c9a36a',s*8.1,3.3,-22.3);
+      // バスケットゴール(たたんである)
+      B(.12,1.6,.12,'#6b7280',s*11.4,5.2,-22.3);B(1.8,1.1,.08,'#f2f4f8',s*11.4,4.3,-22.1);B(.6,.06,.06,'#f26a1b',s*11.4,3.9,-22);
+      for(let r=0;r<3;r++)row(s*12.6,-15.6-r*.95,6.4,.85+r*.06,0,{chair:'#5b6472',gap:.6,fill:.9});
+      for(let r=0;r<2;r++)row(s*(10.4+r*.95),-3,22,.85+r*.06,-s*R,{chair:'#5b6472',gap:.6,fill:.85});
+      B(2.4,.25,34,'#8f9a8a',s*13.6,3.1,-5);rail(s*12.4,-5,34,3.22,R,'#e4e8ee');
+      for(let r=0;r<2;r++)row(s*(12.9+r*.8),-5,33,3.75+r*.3,-s*R,{gap:.55,fill:.8});
+      B(.4,10,48,'#d9d6c3',s*15.2,5,-3);B(.1,2,44,'#9fc3b0',s*14.95,1,-3);
+      for(let z=-19;z<=13;z+=4)B(.1,1.8,2.4,'#bfe0f5',s*14.96,6,z)}
+    for(let r=0;r<4;r++)row(0,-15.7-r*.95,15,.9+r*.46,0,{step:r?(r%2?'#7d5a34':'#8f6a40'):null,chair:'#5b6472',gap:.56});
+    B(32,10,.4,'#d9d6c3',0,5,-23);
+    for(const s of[-1,1]){sign(3,1.4,words(256,120,'#f4f1e0','#1d3a6b',[s<0?'根性':'感謝'],76),s*11.4,2.4,-22.75)}
+    for(const x of[-7,7])B(2,.15,.5,lamp,x,7.6,-19);
+  }else{ // 国際アリーナ: 通路で区切ったブロック席、入場口、大型画面
+    scene.background.set('#0a1016');floor('#101a20');
+    const cols=['#0fa3b1','#f26a1b'];
+    for(let r=0;r<5;r++)for(let b=-2;b<=2;b++){row(b*6.6,-15.8-r*1.02,5.5,.95+r*.55,0,{step:r%2?'#222b33':'#2b353f',chair:cols[(b+2)%2],edge:'#f2c94c'});
+      if(b<2)B(1.1,.6+r*.55,1.02,r%2?'#6c7682':'#7b8591',b*6.6+3.3,(.6+r*.55)/2,-15.8-r*1.02)}
+    for(const s of[-1,1])for(let b=0;b<3;b++)for(let r=0;r<5;r++)row(s*(10.4+r*1.02),-11+b*8,6.8,.95+r*.55,-s*R,{step:r%2?'#222b33':'#2b353f',chair:cols[b%2],edge:'#f2c94c'});
+    B(36,2.2,.4,'#1a222c',0,2.6,-21.2);
+    for(const x of[-9.9,9.9]){B(2.2,1.7,.1,'#02040a',x,2.6,-20.96);B(2.6,.18,.14,lamp,x,3.55,-20.94)}
+    sign(8,1.5,boardTex,0,2.65,-20.94);
+    for(let r=0;r<6;r++)for(let b=-2;b<=2;b++)row(b*7,-21.7-r*.92,6,4.4+r*.66,0,{step:r%2?'#1b232c':'#232d38',low:3.6,chair:cols[(b+3)%2],edge:'#55606e'});
+    rail(0,-21.1,36,3.75,0);
+    B(48,14,.4,'#0d141c',0,7,-27.6);
+    for(const s of[-1,1]){B(.4,10,44,'#0d141c',s*17,5,-3);['#d8303f','#f2f4f8','#1f9e5a','#ffc21c','#1f4fd0'].forEach((c,i)=>B(.12,1.5,1,c,s*16.75,5.2,-17+i*5.5))}
+    for(let x=-16;x<=16;x+=4)B(1.4,.14,.3,lamp,x,3.65,-20.9);
+  }
+  mergeGroup(g,false);g.updateMatrixWorld(true);scene.add(g);
+  const skins=['#f1cfb3','#d9a882','#b98360','#8a5a3c'],col=new THREE.Color(),{torso,head,arms}=crowd;
+  crowd.seats=seats.slice(0,crowd.N);const n=crowd.seats.length;
+  crowd.wear=crowd.seats.map(()=>Math.random());crowd.other=crowd.seats.map(()=>Math.random());
+  crowd.seats.forEach((p,i)=>{head.setColorAt(i,col.set(skins[i%4]).multiplyScalar(.75));arms.setColorAt(i*2,col.set(skins[i%4]).multiplyScalar(.7));arms.setColorAt(i*2+1,col)});
+  torso.count=head.count=n;arms.count=n*2;head.instanceColor.needsUpdate=arms.instanceColor.needsUpdate=true;
+  crowd.side=crowd.seats.map(()=>-1);neutralShirts([]);crowdAnim.draw();
+}
+const PLAIN_SHIRTS=['#1f4fd0','#d8303f','#f2f4f8','#ffd23f','#20242e','#2f9e75','#8d6bd8','#8a8f99','#6b4a34','#c9b79a','#4a6a7a','#d98aa8'];
+// 応援していない人の服は、両チームの色とまぎらわしくない色にする
+function neutralShirts(team){
+  const rgb=(c)=>{const n=parseInt(c.slice(1),16);return [n>>16,(n>>8)&255,n&255]},near=(a,b)=>Math.hypot(...rgb(a).map((v,k)=>v-rgb(b)[k]))<90;
+  const list=PLAIN_SHIRTS.filter(c=>!team.some(t=>near(c,t))),col=new THREE.Color();
+  crowd.seats.forEach((p,i)=>{if(crowd.side[i]<0)crowd.torso.setColorAt(i,col.set(list[Math.floor(crowd.other[i]*list.length)]).multiplyScalar(.62))});
+  crowd.torso.instanceColor.needsUpdate=true;
+}
+function paintCrowd(){
+  const col=new THREE.Color(),main=[UNI[0].main,UNI[1].main];
+  crowd.side=crowd.seats.map((p,i)=>crowd.wear[i]<.38?0:crowd.wear[i]<.76?1:-1);
+  crowd.seats.forEach((p,i)=>{if(crowd.side[i]>=0)crowd.torso.setColorAt(i,col.set(main[crowd.side[i]]).multiplyScalar(.72))});
+  neutralShirts(main);
+}
+function pickGym(k){ // 指定がなければ前と違う体育館をランダムに
+  if(!(k>=0&&k<GYM_NAMES.length)){do{k=Math.floor(Math.random()*GYM_NAMES.length)}while(k===gymNow)}
+  buildGym(k);paintCrowd();return k;
+}
+{const M=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler(0,0,0,'YXZ'),one=V(1,1,1),at=new THREE.Vector3();
+  // チームの色の服の人は、そのチームの得点の時だけ喜ぶ
+  crowdAnim.draw=()=>{const {torso,head,arms,seats,side}=crowd;seats.forEach((p,i)=>{
+      const up=crowdAnim.cheer>0&&(side[i]<0?(i*7)%5<3:side[i]===crowdAnim.win),bob=up?Math.abs(Math.sin(crowdAnim.t*9+i))*.14:0;
+      M.makeTranslation(p[0],p[1]+bob,p[2]);torso.setMatrixAt(i,M);M.makeTranslation(p[0],p[1]+.39+bob,p[2]);head.setMatrixAt(i,M);
+      const rx=Math.cos(p[3]),rz=-Math.sin(p[3]);
+      for(const k of[0,1]){const sx=k?1:-1;e.set(0,p[3],up?sx*-.45:sx*.2);q.setFromEuler(e);M.compose(at.set(p[0]+rx*sx*.21,p[1]+(up?.36:-.04)+bob,p[2]+rz*sx*.21),q,one);arms.setMatrixAt(i*2+k,M)}});
+    [torso,head,arms].forEach(m=>m.instanceMatrix.needsUpdate=true)};}
+buildGym(Math.floor(Math.random()*5));
 // ボール: 独自デザイン(黄と紺の帯を組み合わせた12面+縫い目とディンプル)
 const ballTex=tex(1024,512,(g,W,H)=>{const img=g.createImageData(W,H),d=img.data;
   for(let y=0;y<H;y++){const th=y/H*Math.PI;for(let x=0;x<W;x++){const ph=x/W*Math.PI*2;
@@ -1279,17 +1420,24 @@ function landing(sim,hitter,why){const r=deadAt(sim,hitter,why);return {t:r.t,fn
 
 // ---- お知らせカード(次のラリーの前に表示) ----
 const who=(a)=>`${a.d.num} ${a.d.name}(${STYLES[a.d.style][0]})`;
-const addNote=(t,title,text)=>(G.notes=G.notes||[]).push({t,title,text});
+const addNote=(t,title,text,fx)=>(G.notes=G.notes||[]).push({t,title,text,fx});
+const ntMan=(a,tag)=>h('div',{className:'man '+tag},tag==='hero'?null:h('u',{textContent:tag==='in'?'IN':'OUT'}),h('em',{textContent:a.d.num}),
+  h('div',{},h('b',{textContent:a.d.name}),h('small',{},h('i',{className:'pb p'+a.d.pos,textContent:a.d.pos}),STYLES[a.d.style][0])));
+function ntCard(n){
+  const f=n.fx;
+  if(f&&f.out)return h('div',{className:'nt sub t'+n.t},h('b',{textContent:n.title}),h('div',{className:'swap'},ntMan(f.out,'out'),h('i',{className:'arw',textContent:'▶'}),ntMan(f.in,'in')));
+  if(f&&f.hero)return h('div',{className:'nt hero t'+n.t},h('b',{textContent:f.head}),f.a?ntMan(f.a,'hero'):null,h('span',{textContent:f.sub}));
+  return h('div',{className:'nt t'+n.t},h('b',{textContent:n.title}),h('span',{textContent:n.text}))}
 let noteTimer;
 function showNotes(list){const e=$('note');clearTimeout(noteTimer);
-  e.replaceChildren(...list.map(n=>h('div',{className:'nt t'+n.t},h('b',{textContent:n.title}),h('span',{textContent:n.text}))));
+  e.replaceChildren(...list.map(ntCard));
   e.hidden=false;G.noteLog=(G.noteLog||[]).concat(list.map(n=>n.title));noteTimer=setTimeout(()=>e.hidden=true,hold(list)*1000+200)}
 const hold=(list)=>Math.min(4,1.6+list.length*.5);
 // ---- 試合進行 ----
 // 相手のミスの割合(1セットあたりサーブ・スパイク各2本前後になる値)
 Object.assign(G,{pipe25:.045,pipe15:.11,missSrv25:.045,missSrv15:.07,missSpk:.025});
 function startMatch(fmt,opt={}){
-  stopResult();paintCrowd();for(const T of G.teams)T.actors.forEach(a=>a.dispose());
+  stopResult();G.gym=pickGym();for(const T of G.teams)T.actors.forEach(a=>a.dispose());
   G.fmt=fmt;const [pts,n]=fmt.split('x').map(Number);
   Object.assign(G,{pts,need:Math.ceil(n/2),best:n,score:[0,0],sets:[0,0],setScores:[],serving:opt.serving??(G.tut||Math.random()<.5?0:1),setNo:1,changed:false,teams:[],me:null});G.first=G.serving;
   G.phase='ready';G.notes=[];G.streak={t:-1,n:0};$('note').hidden=true;G.focusShown=null;G.book=[];G.bookNoted=false;G.to=null;G.vid=null;boardShow=null;
@@ -1372,12 +1520,12 @@ function nextRally(){
   G.rally={};referee.set('idle');
   ball.position.copy(sv.a.pos).setY(1.1);
   hud();
-  if(sv.a.d.style==='BS')addNote(G.serving,'⚡ ビッグサーバー',NAMES[G.serving]+' '+sv.a.d.num+' '+sv.a.d.name+' のサーブ');
+  if(sv.a.d.style==='BS')addNote(G.serving,'⚡ ビッグサーバー',NAMES[G.serving]+' '+sv.a.d.num+' '+sv.a.d.name+' のサーブ',{hero:1,head:'⚡ ビッグサーバー',a:sv.a,sub:NAMES[G.serving]+' の強烈なサーブが来る'});
   for(const T of G.teams){const low=T.actors.filter(a=>a.st<20&&!a.lowNoted);T.actors.forEach(a=>{if(a.st>20)a.lowNoted=false});
     if(low.length){low.forEach(a=>a.lowNoted=true);addNote(T.t,'🔋 体力が20未満 '+NAMES[T.t],low.map(a=>`${a.d.num} ${a.d.name}(${Math.round(a.st)})${T.court.some(c=>c.a===a)?'':'[ベンチ]'}`).join('、'))}}
   if(bookOn()&&!G.bookNoted){G.bookNoted=true;addNote(1,'📋 相手がコースを分析','よく打つコースに、守備位置とブロックを寄せてきます')}
   const f=focusOf();if(f&&G.focusShown!==f){G.focusShown=f;addNote(1,'📋 相手がスタッツを確認',`トスが多い ${f.d.num} ${f.d.name} へのマークを強めてきます`)}
-  for(const T of G.teams){const on=effectsOf(T).some(e=>e[0]==='CL');if(on&&!T.clNoted)addNote(T.t,'🔥 クローザー '+NAMES[T.t],'コートの味方全員の全能力+3');T.clNoted=on}
+  for(const T of G.teams){const on=effectsOf(T).some(e=>e[0]==='CL');if(on&&!T.clNoted)addNote(T.t,'🔥 クローザー '+NAMES[T.t],'コートの味方全員の全能力+3',{hero:1,head:'🔥 クローザー',a:T.court.find(c=>c.a.d.style==='CL')?.a,sub:'コートの味方全員の全能力+3'});T.clNoted=on}
   showPoint();
   if(G.tut){G.notes=[];$('note').hidden=true;tutGo(sv);return}
   const notes=(G.notes||[]).splice(0);
@@ -1410,18 +1558,19 @@ function serveUI(sv){
   const ok=1-serveMiss(G.tut?10:sk),crit=ok*.25;
   msg('あなたのサーブ '+sv.a.d.num+' '+sv.a.d.name,S.n+'。コートをタップで狙い、バーを止める');
   const cur=h('i',{style:'width:4px;background:#fff;left:0'});
-  const zone=(wd,c)=>h('i',{style:`left:${50-wd*50}%;width:${wd*100}%;background:${c}`});
+  const okAt=rnd(0,1-ok),critAt=okAt+rnd(0,ok-crit); // 位置は毎回変わる
+  const zone=(at,wd,c)=>h('i',{style:`left:${at*100}%;width:${wd*100}%;background:${c}`});
   const bar={p:0,dir:1};
-  const hit=()=>{if(stopped)return;stopped=true;const off=Math.abs(bar.p-.5);
-    const res=off<=crit/2?'crit':off<=ok/2?'ok':'miss';
+  const hit=()=>{if(stopped)return;stopped=true;const q=bar.p;
+    const res=q>=critAt&&q<=critAt+crit?'crit':q>=okAt&&q<=okAt+ok?'ok':'miss';
     const f=$('fb');f.textContent={crit:'クリティカル!',ok:'ナイス!',miss:'ミス…'}[res];f.style.color={crit:'#ff5a5a',ok:'#ffd23f',miss:'#c3cede'}[res];f.style.opacity=1;clearTimeout(fbTimer);fbTimer=setTimeout(()=>f.style.opacity=0,800);
     after(.4,()=>{clearUI();doServe(sv,0,type,target,res)})};
   const press=(e)=>{e.preventDefault();hit()};
-  dock.replaceChildren(h('div',{id:'bar',onpointerdown:press},zone(ok,'#3f7d53'),zone(crit,'#ffd23f'),cur),row(h('button',{type:'button',className:'go',textContent:'タップで止める',onpointerdown:press})));
+  dock.replaceChildren(h('div',{id:'bar',onpointerdown:press},zone(okAt,ok,'#3f7d53'),zone(critAt,crit,'#ffd23f'),cur),row(h('button',{type:'button',className:'go',textContent:'タップで止める',onpointerdown:press})));
   aimMark.visible=true;aimMark.position.set(target.x,.02,target.z);aimMark.scale.setScalar((type==='jump'?2.2:type==='jf'?1.4:1)*1.3);
   G.input={down:(e)=>{if(stopped)return;const p=floorPoint(e);if(p&&p.z<-.3){target=V(clamp(p.x,-4.3,4.3),0,clamp(p.z,-8.8,-1.5));aimMark.position.set(target.x,.02,target.z)}},
     tick:(dt)=>{if(stopped)return;bar.p+=bar.dir*dt*1.7*BARV[type];if(bar.p>1){bar.p=1;bar.dir=-1}if(bar.p<0){bar.p=0;bar.dir=1}cur.style.left=`calc(${bar.p*100}% - 2px)`}};
-  if(G.auto)after(.3,()=>{bar.p=.5+rnd(-.3,.3);hit()});
+  if(G.auto)after(.3,()=>{bar.p=okAt+rnd(-.25,ok+.25);hit()});
 }
 function cpuServe(team=1){
   const sv=G.server,sk=sv.a.eff(SRV),miss=team===1?(G.tut||sv.a.d.style==='BS'?0:setTarget()>=25?G.missSrv25:G.missSrv15):serveMiss(sk)*.2,r=Math.random(),pw=sv.a.pw(SRV);
@@ -2120,7 +2269,7 @@ function digShape(D,att){
     sum[j][0]+=x;sum[j][1]+=b.d;sum[j][2]++}
   back.forEach((c,i)=>{let [x,d]=base[i];const [sx,sd,n]=sum[i];
     if(n){x=x*.25+sx/n*.75;d=d*.25+sd/n*.75;x+=rnd(-.2,.2);d+=rnd(-.25,.25)}else{x+=shift+rnd(-.35,.35);d+=rnd(-.8,.5)}
-    move(D,c,clamp(x,-4,4),clamp(d,3.4,8.2),'deep')});
+    move(D,c,clamp(x,-4,4),clamp(d-.45,3.2,7.8),'deep')});
   G.digLog=(G.digLog||0)+1;
 }
 function blockContact(pre,list,seal){
@@ -2268,14 +2417,14 @@ function saveMatch(next){
   const teams=G.teams.map(T=>({timeouts:T.timeouts,toBoost:T.toBoost,bsBoost:T.bsBoost,wbBoost:T.wbBoost,chal:T.chal,order:T.order.map(id),roles:T.roles,libero:T.libero.idx,subs:T.subs,used:T.used,
     pairs:T.pairs.map(p=>[p[0].idx,p[1].idx,p.count]),reliefs:T.reliefs.map(r=>({type:r.type,in:r.in.idx,out:r.out.idx})),
     actors:T.actors.map(a=>({idx:a.idx,st:a.st,slump:!!a.slump,lowNoted:!!a.lowNoted,served:!!a.served,reliefRcv:!!a.reliefRcv,setAtt:a.setAtt||0}))}));
-  const m={v:1,next,tm:G.tm||undefined,clubs:ACT,first:G.first,soft:!!G.soft,fmt:G.fmt,level:G.level,mode:G.mode,meIdx:G.meIdx,score:G.score,sets:G.sets,setScores:G.setScores,serving:G.serving,setNo:G.setNo,changed:G.changed,
+  const m={v:1,next,gym:G.gym,tm:G.tm||undefined,clubs:ACT,first:G.first,soft:!!G.soft,fmt:G.fmt,level:G.level,mode:G.mode,meIdx:G.meIdx,score:G.score,sets:G.sets,setScores:G.setScores,serving:G.serving,setNo:G.setNo,changed:G.changed,
     streak:G.streak,picks:G.picks,foeSquad:G.foeSquad,cond:G.cond,stats:G.stats,log:G.log,book:G.book,teams};
   try{localStorage.setItem(matchKey(),JSON.stringify(m))}catch(e){}
 }
 function resumeMatch(key){
   const m=loadMatch(key);if(!m)return menu();
   try{
-    if(!m.tm)useClubs(...(m.clubs||[0,1]));stopResult();paintCrowd();for(const T of G.teams)T.actors.forEach(a=>a.dispose());
+    if(!m.tm)useClubs(...(m.clubs||[0,1]));stopResult();G.gym=pickGym(m.gym);for(const T of G.teams)T.actors.forEach(a=>a.dispose());
     G.first=m.first||0;const [pts,n]=m.fmt.split('x').map(Number);
     Object.assign(G,{soft:!!m.soft,fmt:m.fmt,level:m.level,mode:m.mode,meIdx:m.meIdx,pts,need:Math.ceil(n/2),best:n,score:m.score,sets:m.sets,setScores:m.setScores,serving:m.serving,setNo:m.setNo,changed:m.changed,
       streak:m.streak,picks:m.picks,foeSquad:m.foeSquad,cond:m.cond||[null,null],log:m.log,notes:[],teams:[],me:null,phase:'ready',flight:null,timers:[]});
@@ -2393,11 +2542,11 @@ function point(win,why){
   const mm=effectsOf(G.teams[win]).some(e=>e[0]==='MM')&&G.teams[win].court.find(c=>c.a.d.style==='MM');if(mm)fx.push(mm.a);
   if(R.live&&R.serve){if(win===R.serve.team){inc(R.serve,'ace');inc(R.recv,'rec')}else inc(R.serve,'serr')}
   else if(R.atk){if(win===R.atk.team){inc(R.atk,'kill');if(R.atkBack)inc(R.atk,'bk')}else if(R.block){inc(R.atk,'blk');inc(R.block,'bpt')}else{inc(R.atk,'aerr');if(R.atkBack)inc(R.atk,'bm')}}
-  G.rally={};saveCareer();sfx('whistle');sfx('cheer');crowdAnim.cheer=1.6;referee.set(win===0?'whistleR':'whistleL');
+  G.rally={};saveCareer();sfx('whistle');sfx('cheer');crowdAnim.cheer=1.6;crowdAnim.win=win;referee.set(win===0?'whistleR':'whistleL');
   G.flight&&(G.flight.events=[]);G.timers=[];
   G.score[win]++;G.log.push([win,why]);for(const T of G.teams){if(T.toBoost>0)T.toBoost--;if(T.bsBoost>0)T.bsBoost--;if(T.wbBoost>0)T.wbBoost--}
-  if(R.atk&&R.block&&win!==R.atk.team&&R.block.d.style==='WB'){G.teams[win].wbBoost=3;G.wbCount=(G.wbCount||0)+1;addNote(win,'🧱 ウォールブロッカー '+NAMES[win],'ブロックポイント! 3ラリーの間、チーム全員の全能力+3')}
-  if(label==='サービスエース!'&&R.serve.d.style==='BS'){G.teams[win].bsBoost=3;G.bsCount=(G.bsCount||0)+1;addNote(win,'⚡ ビッグサーバー '+NAMES[win],'サービスエース! 3ラリーの間、チーム全員の全能力+3')}
+  if(R.atk&&R.block&&win!==R.atk.team&&R.block.d.style==='WB'){G.teams[win].wbBoost=3;G.wbCount=(G.wbCount||0)+1;addNote(win,'🧱 ウォールブロッカー '+NAMES[win],'ブロックポイント! 3ラリーの間、チーム全員の全能力+3',{hero:1,head:'🧱 ウォールブロッカー',a:R.block,sub:'3ラリーの間、チーム全員の全能力+3'})}
+  if(label==='サービスエース!'&&R.serve.d.style==='BS'){G.teams[win].bsBoost=3;G.bsCount=(G.bsCount||0)+1;addNote(win,'⚡ ビッグサーバー '+NAMES[win],'サービスエース! 3ラリーの間、チーム全員の全能力+3',{hero:1,head:'⚡ サービスエース',a:R.serve,sub:'3ラリーの間、チーム全員の全能力+3'})}
   msg('');
   const W0=G.teams[win];
   W0.court.forEach((c,i)=>move(W0,c,Math.cos(i*1.05)*.9,4+Math.sin(i*1.05)*.9,'joy'));
@@ -2459,7 +2608,7 @@ function doSub(T,outA,inA,title='⇄ 選手交代'){
   if(pair&&!(pair.includes(outA)&&pair.includes(inA)&&pair.count<2))return false;
   if(pair)pair.count++;else{const p=[outA,inA];p.count=1;T.pairs.push(p)}
   T.subs++;T.order[i]=inA;inA.place(outA.pos.x,outA.pos.z);
-  addNote(T.t,title+' '+NAMES[T.t],`OUT ${who(outA)}　→　IN ${who(inA)}`);return true;
+  addNote(T.t,title+' '+NAMES[T.t],`OUT ${who(outA)}　→　IN ${who(inA)}`,{out:outA,in:inA});return true;
 }
 const benchOf=(T)=>T.actors.filter(a=>!T.order.includes(a)&&a!==T.libero&&a.d.pos!=='L');
 const canPair=(T,o,i)=>{const p=T.pairs.find(p=>p.includes(o)||p.includes(i));return !p||(p.includes(o)&&p.includes(i)&&p.count<2)};
@@ -2493,7 +2642,7 @@ function returnReliefs(){
 }
 // リベロ同士の交代は回数に数えない
 const liberoBench=(T)=>T.actors.filter(a=>a.d.pos==='L'&&a!==T.libero&&!T.order.includes(a));
-function swapLibero(T,b){const a=T.libero;T.libero=b;b.place(a.pos.x,a.pos.z);addNote(T.t,'⇄ リベロ交代 '+NAMES[T.t],`OUT ${who(a)}　→　IN ${who(b)}`)}
+function swapLibero(T,b){const a=T.libero;T.libero=b;b.place(a.pos.x,a.pos.z);addNote(T.t,'⇄ リベロ交代 '+NAMES[T.t],`OUT ${who(a)}　→　IN ${who(b)}`,{out:a,in:b})}
 // 相手の作戦: 2枚替え(1往復)、リリーフサーバーとリリーフレシーバー(各セット1回)。1ラリーに1つまで
 function cpuTactics(){
   const T=G.teams[1],top=Math.max(...G.score);
@@ -2562,7 +2711,7 @@ const HOWTO=()=>[
     ['まずはこれだけ',[['ゲーム','6対6のバレーボールです。あなたは手前のコート(スコアは左側)です。'],['始め方','「試合開始」→14人を選ぶ→スタメン7人を決めます。'],['操作','選手は自動で動きます。指示とタイミングのタップで戦います。'],['おすすめ','はじめは相手の強さ「よわい」。']]],
     ['ルール',[['得点','ラリーポイント制。2点差がつくまで続きます。'],['ローテ','サーブ権を取ったチームは1つ回ります。'],['表示','あと1点でセットや試合が決まる時は、セットポイント/マッチポイントが出ます。'],['結果','試合後に結果とMVP(総得点が一番多い選手)。過去10試合はホームに残ります。']]]]],
   ['攻撃',[
-    ['サーブ',[['狙う','相手コートをタップ。'],['打つ','動くバーを「タップで止める」。黄はクリティカル、赤はミス。'],['ネットイン','5%で白帯に当たり、前に落ちます。連打で間に合うことがあります。'],['種類','種類と打つ場所は、選手の編集画面で決めます。'],['ジャンプフローター','左右に加えて前後にも揺れます。急に落ちたり、ふわっと伸びたりします(大きい揺れほどまれ)。']]],
+    ['サーブ',[['狙う','相手コートをタップ。'],['打つ','動くバーを「タップで止める」。黄はクリティカル、赤はミス。位置は毎回変わり、幅はサーブの能力で決まります。'],['ネットイン','5%で白帯に当たり、前に落ちます。連打で間に合うことがあります。'],['種類','種類と打つ場所は、選手の編集画面で決めます。'],['ジャンプフローター','左右に加えて前後にも揺れます。急に落ちたり、ふわっと伸びたりします(大きい揺れほどまれ)。']]],
     ['トス',[['指示','打たせたい選手の札をタップ。水色の輪が目印。'],['評価','GOOD/やや乱れ/乱れ。乱れは50%で少しずれます。'],['クイック','セッターがトスを上げる時だけ使えます。'],['パイプ','後衛OHの中央からの速いバックアタック。A・Bパスで、セッターがトスする時だけ。'],['コンビ','サーブレシーブかチャンスボールがA・Bパスの時、3種類から選べます(相手サーブ前か、トス先を選ぶ時)。'],['Aセミ切り込み','BクイックとセッターのAセミの2択。レフトが走り込みます。'],['ブロード','ミドルがライトへ流れながら左足で踏み切ります。打たない時はおとりで、ライトはCセミ(後衛のOPはバックアタック)。'],['1人時間差','ミドルがひと呼吸ためて打ちます。'],['ライトバック','後衛オポジットの高いバックアタック。'],['Aパス','セッターはジャンプトス(体力-1)。'],['2本目','セッターが1本目を取ったら、リベロ(いなければ後衛のOH)がトスします。セッターは打ちません。']]],
     ['スパイク',[['打つ','相手コートを長押しで狙い、指を離します。長いほど強打。'],['0〜20%','アタックラインの内側はフェイント、外側は軟打。ブロックに当たりません。'],['20〜30%','ロールショット。コースを狙う打ち方。ブロックが跳んでいれば60%で手に当たり(跳ね返りは物理演算)、40%でかわします。'],['30〜80%','ノーマルスパイク。'],['80〜100%','強打。ボールが赤く光ります。'],['フェイントとブロック','ネット際のフェイントは、前に跳んだブロッカーがいると止められます(両チーム)。'],['フェイント','落ちる所にいちばん近い選手が拾いに行きます。ブロックに跳んだ選手も、近ければ着地してすぐタップ1回で飛びつけます。タップが遅いと間に合いません。'],['クイック','ゲージが速くたまります。'],['赤いボール','強打の印。レシーブされると元に戻ります。']]]]],
   ['守備',[
@@ -2571,7 +2720,7 @@ const HOWTO=()=>[
     ['ブロック',[['マーク','トスが上がる前に、打ちそうな相手をタップ。'],['ジャンプ','打つ直前に、もう一度タップ。'],['当たり方','結果は確率ではなく物理演算です。球の速さと角度、手のどこに当たったか、ブロック力で決まります。指先や手の外側は弾かれやすくなります。'],['ぴったり','ブロックアウトされず、ワンタッチでコートに残ります(シャットになることも)。ただし相手の強打は、球の勢いと当たり方しだいで大きく弾かれます。']]],
     ['ブロックの付き方(両チーム共通)',[['Aパス','平行トスは、マークなしだとほぼ追いつきません。マークしていても、クイックを見てから飛ぶので遅れて低くなります。それ以外は間に合います。'],['Bパス','平行トスをマークしていないと、遅れ気味で2枚の間が空きます。それ以外はきれいに2枚。'],['Cパス','マークに関係なく3枚。'],['締めたブロック','ミドルが間に合い、読みが当たった時(Cパスの3枚はいつも)は、ブロッカーの間を締めるので、間は抜けません。平行トスと、マークが外れた時は対象外。上と外側は抜けることがあります。'],['Aセミ','レフトをマークしていないと、Aセミへのブロックは1枚。'],['1人時間差','ミドルをマークしていないと、Aクイックのタイミングでミドルが跳んでしまいノーブロック。'],['コンビ','マーク(読み)した選手にトスが上がらないと、ブロックは1枚。'],['スピードスター','ミドルなら平行トスに間に合いやすいです。マークしていれば、Aパスでもきれいに2枚。']]]]],
   ['チーム',[
-    ['メンバー',[['大会モード','ホームの「大会モード」タブで、総当たりリーグ戦(CSあり/なし)かトーナメント戦。自分の試合は操作し、相手どうしの試合は自動で進みます。チームと選手は大会開始時のまま固定で、保存して続きから遊べます。'],['登録','ホームの「チーム編集」タブで14〜20人を登録します(外した選手は登録外)。'],['ロスター','試合前に登録選手から14人を選び、スタメン7人(6人+リベロ)を決めます。第2セットからは組み直せます。'],['CONDITION','試合ごとに、登録選手から2人が▲GOOD CONDITION(全能力+1)、2人が▼BAD CONDITION(全能力-1)。ロスター選びの画面で分かります。']]],
+    ['メンバー',[['大会モード','ホームの「大会モード」タブで、総当たりリーグ戦(CSあり/なし)かトーナメント戦。自分の試合は操作し、相手どうしの試合は自動で進みます(格の違うチームでは、中堅は20%、弱小は10%で格上に勝ちます)。強豪の選手は全能力+2、生成チームの約5%は外国籍の選手(さらに全能力+2、1チーム2人まで、リベロは除く)、登録は14〜20人です。リーグ戦は「成績」で個人ランキングが見られます。チームと選手は大会開始時のまま固定で、保存して続きから遊べます。'],['登録','ホームの「チーム編集」タブで14〜20人を登録します(外した選手は登録外)。'],['ロスター','試合前に登録選手から14人を選び、スタメン7人(6人+リベロ)を決めます。第2セットからは組み直せます。'],['CONDITION','試合ごとに、登録選手から2人が▲GOOD CONDITION(全能力+1)、2人が▼BAD CONDITION(全能力-1)。ロスター選びの画面で分かります。']]],
     ['交代',[['回数','1セット8回まで。一度出て下がった選手は、そのセットは戻れません。'],['リベロ','リベロ同士は何度でも。'],['2枚替え','前衛のセッターをOPかOHに、後衛のOPをセッターに。役割も入れ替わります。'],['リリーフサーバー','サーブだけの交代。そのサーブのレシーブはBパス以下。'],['リリーフレシーバー','サーブを打ち終えた後衛のOHを控えのOHに交代。前衛に回るまでレシーブ+3。リベロとは交代できません。']]],
     ['タイムアウト',[['回数','1セット2回。「☰ メニュー」の上から取ります。'],['効果','取ったチームだけ体力+30。その後3ラリーは全能力+2(10なら12)。'],['画面','5秒間のタイムアウト画面。その間に交代・スタッツ・相手の情報・遊び方を見られます(見ている間は止まります)。']]],
     ['体力',[['減る','ジャンプや連打で減ります。20を下回ると全能力-3、名前の下に赤い！。'],['戻る','ベンチの選手は1ラリーで10回復。'],['不振','10打数以上で決定率20%未満は、体力の減りが5に。名前の下に青い↓。']]]]],
@@ -2665,7 +2814,7 @@ function setTab(draw){
 function menu(){
   clearTimeout(introTimer);$('intro')?.remove();trLeaveMatch();
   endTutorial();endTimeout();G.vid=null;$('judge').hidden=true;$('sp').hidden=true;$('spchip').hidden=true;
-  $('info').hidden=true;G.info=null;$('cele').hidden=true;G.phase='menu';if(G.me){G.me.m.neck.visible=true;G.me.m.arm.R.sh.visible=G.me.m.arm.L.sh.visible=true}clearUI();msg('');$('score').hidden=true;$('tools').hidden=true;setLandscape(false);
+  $('info').hidden=true;G.info=null;$('cele').hidden=true;$('note').hidden=true;G.phase='menu';if(G.me){G.me.m.neck.visible=true;G.me.m.arm.R.sh.visible=G.me.m.arm.L.sh.visible=true}clearUI();msg('');$('score').hidden=true;$('tools').hidden=true;setLandscape(false);
   useClubs(SEL.me==='r'?ACT[0]:SEL.me,SEL.foe==='r'?ACT[1]:SEL.foe);
   const draw=()=>{const y=sheet.scrollTop,m=loadMatch();
     const body={quick:quickTab,cup:trTab,team:teamTab,set:setTab}[HOMETAB](draw);
@@ -2849,7 +2998,7 @@ function openInfo(a){
   if(!canPeek())return;G.info=a;const d=a.d,e=$('info');
   const sk=SK.map((n,k)=>{const v=a.eff(k);return h('div',{},h('span',{textContent:n}),h('b',{textContent:v===d.sk[k]?v:`${d.sk[k]} → ${v}`,className:v>d.sk[k]?'up':v<d.sk[k]?'down':''}))});
   e.replaceChildren(h('div',{className:'card t'+a.team},
-    h('small',{textContent:NAMES[a.team]+'　背番号'+d.num}),
+    h('small',{textContent:NAMES[a.team]+'　背番号'+d.num+(d.nat?'　国籍: '+d.nat:'')}),
     h('h2',{textContent:d.name+(d.given?' '+d.given:'')}),
     h('p',{},h('i',{className:'p'+d.pos,textContent:POS_NAME[d.pos]}),h('em',{textContent:`体力 ${Math.round(a.st)}/${a.max}`})),
     h('div',{className:'sk'},...sk),
@@ -2935,6 +3084,11 @@ function trDelete(id){trStore(trAll().filter(t=>t.id!==id));try{localStorage.rem
 const TR_PLACE=['青葉','若葉','星ヶ丘','風見','潮見','桜坂','白峰','緑野','朝霧','月影','紅陵','翠嶺','蒼天','暁台','橘','楓台','清流','雲雀','北斗','南雲','天ノ川','汐風','銀嶺','春野'];
 const TR_NICK=['ブレイズ','ウルブス','ペガサス','ファルコン','レイヴン','コメッツ','ウェーブス','フェニックス','サンダー','グリフォン','パンサーズ','スパークス','オルカ','ライジング','アローズ','ボルテックス'];
 const TR_NAMES='相沢 浅野 飯田 池上 石原 磯部 稲垣 岩崎 上野 臼井 大橋 大森 岡田 奥村 尾崎 片山 金子 川上 川村 菅野 北川 吉川 久保田 倉田 黒田 小泉 小松 榊原 桜田 佐野 沢田 篠原 島田 白石 杉本 関口 瀬戸 高野 滝沢 竹田 田辺 津田 寺田 富田 永井 中川 長尾 成田 西村 根本 野崎 萩原 浜田 早川 樋口 平井 福島 古川 星野 堀内 本多 前川 牧野 松井 松尾 三上 水谷 宮本 村井 望月 森下 八木 安井 柳沢 山内 山中 結城 吉村 米田 若林'.split(' ');
+// 日本のめずらしい名字
+const TR_RARE='小鳥遊 四月一日 八月一日 月見里 栗花落 勅使河原 東雲 御手洗 薬袋 一尺八寸 五百旗頭 百目鬼 鬼頭 雲母 伊集院 西園寺 綾小路 武者小路 九鬼 犬童 猿渡 鰐淵 鴨志田 鷹觜 鵜飼 鶴丸 亀ヶ谷 蝦名 鮫島 鰻谷 牛腸 馬籠 猪苗代 鹿内 熊耳 狼 及川 雨宮 霧生 霜鳥 雪代 氷室 風祭 嵐山 雷 虹川 星合 月輪 日向 天満 空閑 海老沼 湊 汐見 渚 磯貝 潮田 沖野 波多野 瀬能 滑川 轟 轡田 纐纈 不破 無量井 九十九 百々 千々岩 万城目 京極 阿久津 安孫子 我孫子 生天目 漆間 榎戸 大豆生田 乙幡 鏑木 神余 喜屋武 金城 具志堅 仲宗根 今帰仁 勢理客 保栄茂 渡嘉敷 阿嘉嶺 祖父江 雀部 服部 門傳 留守 左右田 生居 一口 二木 三橋 四十万 五味 六車 七尾 八重樫 九石 十文字 朝比奈 夕凪 宵待 暁 蓬莱 桃生 梅ヶ枝 柊 椿原 楢崎 樫尾 檜垣 杠 橘高 菖蒲谷 菫'.split(' ');
+// 外国籍の選手(名前はありふれた姓を使う)
+const TR_NAT={'ブラジル':'シルバ ソウザ コスタ ペレイラ アウベス リマ ゴメス ロシャ','イタリア':'ロッシ ビアンキ リッチ コロンボ マリーノ グレコ コンティ','ポーランド':'ノヴァク ヴィシニク ヴォイチク カミンスキ ゼリンスキ','アメリカ':'スミス ブラウン ミラー デイビス ウィルソン テイラー','フランス':'マルタン ベルナール デュボワ モロー ローラン','ドイツ':'ミュラー シュミット ベッカー ホフマン ヴァグナー','オランダ':'デヨング ヤンセン バッカー フィッセル','セルビア':'ヨヴァノ ペトロ ニコリ イリッチ','スロベニア':'ノヴァク ホルヴァト クラニェツ ズパン','ブルガリア':'イワノフ ゲオルギ ディミトロ ペトコフ','トルコ':'ユルマズ カヤ デミル シャヒン','イラン':'アフマディ ホセイニ カリミ ラヒミ','アルゼンチン':'ゴンサレス ロペス ディアス ロメロ','キューバ':'ペレス エルナン ガルシア バルデス','カナダ':'マーティン ロイ ギャニオン キャンベル','韓国':'キム イ パク チェ チョン','中国':'ワン リー チャン リウ チェン','タイ':'スックサン ウォンサ チャイヤ ブンミー'};
+const TR_MORE='佐藤 鈴木 高橋 田中 伊藤 渡辺 山本 中村 小林 加藤 吉田 山田 佐々木 山口 松本 井上 木村 林 清水 山崎 森 阿部 池田 橋本 山下 石川 中島 前田 藤田 後藤 小川 岡本 長谷川 村上 近藤 石井 斉藤 坂本 遠藤 青木 藤井 西村 福田 太田 三浦 藤原 岡崎 中野 原田 小野 田村 竹内 金田 和田 中山 石田 上田 森田 柴田 酒井 工藤 横山 宮崎 内田 高木 安藤 谷口 大野 丸山 今井 河野 藤本 村田 武田 杉山 増田 平野 大塚 千葉 久保 松田 菊地 野村 新井 渡部 桜井 木下 野口 菅原 佐久間 大西 市川 川口 熊谷 小島 岩田 中西 浅井 荒木 大久保 秋山 黒川 永田 松岡 本田 土屋 秋元 川崎 川端 飯塚 須藤 吉野 内藤 矢野 大石 片桐 神田 堤 今村 高田 小山 水野 大川 辻 関 長田 宮田 松村 植田'.split(' ');
 const TR_STR={S:['強豪',40,40],M:['中堅',35,37],W:['弱小',31,33]};
 const TR_TYPE={atk:'攻撃型',def:'守備型',bal:'バランス型'};
 const TR_WEIGHT={S:[.5,1,3,1,1.5,1,1,1.5],OH:[2,1.7,.5,1,1.7,1.2,1,1],MB:[1.6,2,.4,2.6,.6,.8,1,1],OP:[2.6,2,.4,1.2,.7,1.6,1,.8],L:[.05,.15,1,.05,3.6,.05,1.4,2]};
@@ -2946,7 +3100,7 @@ function trSkills(pos,total,type,boost){
 }
 function trMakeTeam(id,str,type,name,color,used){
   const [lo,hi]=[TR_STR[str][1],TR_STR[str][2]],base=defaults(id%4);
-  const names=trShuffle(TR_NAMES.slice()).slice(0,20);
+  const rare=trShuffle(TR_RARE.slice()).slice(0,trInt(2,6)),names=trShuffle([...rare,...trShuffle([...new Set([...TR_NAMES,...TR_MORE])].filter(x=>!rare.includes(x))).slice(0,20-rare.length)]);
   const nums=trShuffle(Array.from({length:30},(_,i)=>i+1)).slice(0,20);
   // チームの中にも差をつける: エース1人、守備のリベロ、ブロックのミドル
   const ace=trPick(base.map((p,i)=>i).filter(i=>base[i].pos==='OH'||base[i].pos==='OP')),
@@ -2958,7 +3112,15 @@ function trMakeTeam(id,str,type,name,color,used){
       stype:sk[SRV]>=6?'jump':sk[SRV]>=4?'jf':'float',spos:trPick(['-2','0','2','3.8']),sdist:trPick(['0.3','1','2','3.5'])});
   });
   const lc=color==='#f2f4f8'||color==='#ffc21c'?'#12275f':'#f2f4f8';
-  return {id,name,color,lib:lc,str,type,players,reg:players.map((p,i)=>i),src:null};
+  if(str==='S')for(const p of players)p.sk=p.sk.map(v=>v+2);
+  return {id,name,color,lib:lc,str,type,players,reg:trRegister(players),src:null};
+}
+// 登録は14〜20人。各ポジションの能力が高い順に14人、残りからランダムに0〜6人
+function trRegister(players){
+  const sum=(i)=>players[i].sk.reduce((n,v)=>n+v,0),must=[];
+  for(const pos of Object.keys(AI_SQUAD))must.push(...players.map((p,i)=>i).filter(i=>players[i].pos===pos).sort((a,b)=>sum(b)-sum(a)).slice(0,AI_SQUAD[pos]));
+  const rest=trShuffle(players.map((p,i)=>i).filter(i=>!must.includes(i))).slice(0,trInt(0,6));
+  return [...must,...rest].sort((a,b)=>a-b);
 }
 function trPlayerTeam(c){
   return {id:0,name:CNAMES[c],color:CUNI[c].main,lib:CUNI[c].lib,str:null,type:null,players:JSON.parse(JSON.stringify(CLUBS[c])),reg:regOf(c).slice(),src:c};
@@ -2968,7 +3130,20 @@ function trNewTeams(n,club){
   // 強豪・中堅・弱小が混ざるように割り振る
   const strs=trShuffle(Array.from({length:n-1},(_,i)=>['M','S','W','M','S','W','M','M'][i%8])),types=trShuffle(Array.from({length:n-1},(_,i)=>['atk','def','bal'][i%3]));
   const colors=trShuffle(Object.keys(UNI_COLORS).filter(c=>c!==me.color));
-  return [me,...strs.map((s,i)=>trMakeTeam(i+1,s,types[i],(places[i]+nicks[i%nicks.length]).slice(0,10),colors[i%colors.length]))];
+  const teams=strs.map((s,i)=>trMakeTeam(i+1,s,types[i],(places[i]+nicks[i%nicks.length]).slice(0,10),colors[i%colors.length]));
+  trForeign(teams);
+  return [me,...teams];
+}
+// 登録選手全体の5%を外国籍にする。1チーム2人まで、リベロは対象外。強豪に集まりやすい
+const TR_FOREIGN_MAX=2;
+function trForeign(teams){
+  const count=Math.max(1,Math.round(teams.reduce((n,t)=>n+t.reg.length,0)*.05)),has=(t)=>t.players.filter(p=>p.nat).length;
+  for(let i=0;i<count;i++){
+    const open=teams.filter(t=>has(t)<TR_FOREIGN_MAX),w=open.map(t=>t.str==='S'?4:1);if(!open.length)break;
+    let r=Math.random()*w.reduce((a,b)=>a+b,0),k=0;while(k<open.length-1&&(r-=w[k])>0)k++;
+    const t=open[k],p=trPick(t.reg.map(j=>t.players[j]).filter(p=>!p.nat&&p.pos!=='L')),nat=trPick(Object.keys(TR_NAT)),used=t.players.map(q=>q.name),free=TR_NAT[nat].split(' ').filter(x=>!used.includes(x));
+    p.nat=nat;p.name=trPick(free.length?free:TR_NAT[nat].split(' '));p.sk=p.sk.map(v=>v+2);
+  }
 }
 
 // ---- 日程とトーナメント表 ----
@@ -3062,7 +3237,17 @@ function trSettle(t){ // 節が終わったら次へ
 function trFind(t,mid){return (t.matches||[]).find(m=>m.id===mid)||(t.bracket?t.bracket.rounds.flat().find(m=>m.id===mid):null)}
 function trSetResult(t,mid,res){
   const m=trFind(t,mid);if(!m||m.res||m.bye||m.a===null||m.b===null)return false;
-  m.res=res;if(t.bracket)trAdvance(t.bracket);return true;
+  const {ps,subs,...keep}=res;if(ps&&t.type==='league'&&t.phase==='league')trAddStats(t,ps);
+  m.res=keep;if(t.bracket)trAdvance(t.bracket);return true;
+}
+// ---- 個人成績(リーグ戦) ----
+// t.stats.p['チーム:選手'] = [出場試合, SKEYSの順の記録...]
+function trAddStats(t,ps){
+  const s=t.stats||(t.stats={n:0,p:{}});s.n++;
+  for(const [tid,list] of Object.entries(ps))for(const [i,rec] of Object.entries(list)){
+    if(!SKEYS.some(k=>rec[k]))continue;
+    const a=s.p[tid+':'+i]||(s.p[tid+':'+i]=Array(SKEYS.length+1).fill(0));a[0]++;SKEYS.forEach((k,j)=>a[j+1]+=rec[k]||0);
+  }
 }
 // この節のAI同士の試合を進める(自分の試合は残す)
 function trRunRound(t){
@@ -3085,12 +3270,25 @@ function trLineup(side){
   const best=(...pos)=>{let l=side.all.filter(p=>!used.has(p)&&pos.includes(p.pos)).sort((a,b)=>fresh(b)-fresh(a));if(!l.length)l=side.all.filter(p=>!used.has(p)&&p.pos!=='L');used.add(l[0]);return l[0]};
   side.order=['S','OH','MB','OP','OH','MB'].map(p=>best(p));side.libero=best('L');side.bench=side.all.filter(p=>!used.has(p));side.subs=0;
 }
+// 格の違うAI同士は、格下が中堅なら20%、弱小なら10%で勝つ。同じ格は能力どおり
+const TR_RANK={S:3,M:2,W:1},TR_UPSET={M:.2,W:.1};
 function trSimulate(ta,tb,bo){
+  const a=TR_RANK[ta.str],b=TR_RANK[tb.str];
+  if(!a||!b||a===b)return trSimOnce(ta,tb,bo,[0,0]);
+  const under=a<b?0:1,want=Math.random()<TR_UPSET[[ta,tb][under].str]?under:1-under;
+  let res;
+  for(let i=0;i<80;i++){ // 決まった勝者になるまで、その日の調子を少しずつ上げて試合する
+    const tilt=[0,0];tilt[want]=i*.2;res=trSimOnce(ta,tb,bo,tilt);
+    if((res.sets[want]>res.sets[1-want]))break;
+  }
+  return res;
+}
+function trSimOnce(ta,tb,bo,tilt){
   const sides=[trSide(ta),trSide(tb)],need=Math.ceil(bo/2),sets=[0,0],scores=[];let subs=0,first=trInt(0,1);
   const boost=[{bs:0,wb:0},{bs:0,wb:0}];
   for(let n=1;sets[0]<need&&sets[1]<need;n++){
     const target=n===bo?15:25,sc=[0,0];let serving=n===bo?trInt(0,1):(first+n-1)%2;
-    for(const s of sides){for(const p of s.all)p.st=Math.min(p.max,p.st+(n>1?50:0));trLineup(s);s.day=rnd(-.35,.35)}
+    for(const s of sides){for(const p of s.all)p.st=Math.min(p.max,p.st+(n>1?50:0));trLineup(s);s.day=rnd(-.35,.35)+tilt[sides.indexOf(s)]}
     while(!(Math.max(...sc)>=target&&Math.abs(sc[0]-sc[1])>=2)){
       const w=trRally(sides,serving,sc,target,boost);sc[w]++;
       for(const b of boost){if(b.bs>0)b.bs--;if(b.wb>0)b.wb--}
@@ -3099,7 +3297,8 @@ function trSimulate(ta,tb,bo){
     }
     scores.push(sc);sets[sc[0]>sc[1]?0:1]++;
   }
-  return {sets,scores,subs};
+  const ps={};[ta,tb].forEach((tm,k)=>{const o=ps[tm.id]={};for(const p of sides[k].all)if(p.rec)o[p.i]=p.rec});
+  return {sets,scores,subs,ps};
 }
 function trSubs(s){
   if(s.subs>=6)return 0;
@@ -3117,16 +3316,18 @@ function trRally(sides,serving,sc,target,boost){
   const tire=(p,n)=>p.st=Math.max(0,p.st-n);
   const weigh=(list,f)=>{const w=list.map(f);let r=Math.random()*w.reduce((a,b)=>a+b,0),i=0;while(i<list.length-1&&(r-=w[i])>0)i++;return list[i]};
   for(const l of C)for(const p of l)tire(p,.25);
+  const st=(p,k)=>{const o=p.rec||(p.rec={});o[k]=(o[k]||0)+1};
   // サーブ
-  const s=serving,r=1-s,server=C[s][0],bs=server.style==='BS',sv=sk(s,server,SRV);tire(server,1.5);
-  if(Math.random()<clamp({float:.08,jf:.11,jump:.17}[server.d.stype]-sv*.007-(bs?.05:0),.02,.2))return r;
+  const s=serving,r=1-s,server=C[s][0],bs=server.style==='BS',sv=sk(s,server,SRV);tire(server,1.5);st(server,'srv');
+  if(Math.random()<clamp({float:.08,jf:.11,jump:.17}[server.d.stype]-sv*.007-(bs?.05:0),.02,.2)){st(server,'serr');return r}
   const hard={float:.35,jf:.45,jump:.55}[server.d.stype]+(sv-5)*.035+(bs?.1:0);
   const passers=C[r].filter(p=>p.pos==='L'||(p.d.recv==='1'&&(p.pos==='OH'||p.pos==='OP')));
   const rc=weigh(passers.length?passers:C[r],p=>p.pos==='L'?1.3:1);tire(rc,1);
   let grade;
   if(Math.random()<clamp(.2+.04*sk(r,rc,RCV)-(hard-.45)*.2+(rc.style==='PA'?.1:0),.04,.9))grade=Math.random()<.55?'A':'B';
-  else if(Math.random()<clamp(.2*hard/.45+(sv-5)*.015,.08,.4)){if(bs)boost[s].bs=4;return s}
+  else if(Math.random()<clamp(.2*hard/.45+(sv-5)*.015,.08,.4)){if(bs)boost[s].bs=4;st(server,'ace');st(rc,'rec');return s}
   else grade='C';
+  st(rc,'rec');if(grade==='C')st(server,'eff');else st(rc,grade.toLowerCase());
   let t=r;
   for(let touch=0;touch<30;touch++){
     const d=1-t,front=C[t].filter((p,k)=>k>=1&&k<=3&&p.pos!=='L'),back=C[t].filter((p,k)=>(k===0||k>=4)&&p.pos!=='L'&&p.pos!=='S');
@@ -3140,10 +3341,10 @@ function trRally(sides,serving,sc,target,boost){
     tire(hitter,2.2);tire(setter,.6);for(const p of wall)tire(p,.9);
     const kill=clamp(.41+q+(atk-6)*.032-(dig-5)*.02-(blk-5)*.012+(hitter.style==='TE'?.03:0),.1,.75),
       err=clamp(.1-q*.3-(sk(t,hitter,SPK)-5)*.006,.04,.2),stuff=clamp(.08+(blk-atk)*.012-q*.2,.02,.24);
-    const x=Math.random();
-    if(x<kill)return t;
-    if(x<kill+err)return d;
-    if(x<kill+err+stuff){const b=weigh(wall,p=>1+sk(d,p,BLK));if(b.style==='WB')boost[d].wb=4;return d}
+    const x=Math.random(),bk=!front.includes(hitter);st(hitter,'att');if(bk)st(hitter,'ba');
+    if(x<kill){st(hitter,'kill');if(bk)st(hitter,'bk');return t}
+    if(x<kill+err){st(hitter,'aerr');if(bk)st(hitter,'bm');return d}
+    if(x<kill+err+stuff){const b=weigh(wall,p=>1+sk(d,p,BLK));if(b.style==='WB')boost[d].wb=4;st(hitter,'blk');st(b,'bpt');return d}
     const g=Math.random(),good=clamp(.15+.045*dig,.15,.65);grade=g<good*.45?'A':g<good?'B':'C';t=d;
   }
   return Math.random()<.5?0:1;
@@ -3175,7 +3376,8 @@ function trRecord(){
   const m=trFind(t,G.tm.mid);if(!m)return;
   const flip=m.b===0,sw=(x)=>flip?[x[1],x[0]]:x.slice();
   const others=trPending(t).filter(x=>x.a!==0&&x.b!==0); // 同じ節の他の試合だけを進める
-  if(trSetResult(t,m.id,{sets:sw(G.sets),scores:G.setScores.map(sw),mine:true})){for(const x of others)trSetResult(t,x.id,trSimulate(t.teams[x.a],t.teams[x.b],t.bo));trSettle(t);trPut(t)}
+  const ps={};[0,m.a===0?m.b:m.a].forEach((tid,k)=>{ps[tid]=Object.fromEntries(G.stats[k].map((x,i)=>[i,x]))});
+  if(trSetResult(t,m.id,{sets:sw(G.sets),scores:G.setScores.map(sw),mine:true,ps})){for(const x of others)trSetResult(t,x.id,trSimulate(t.teams[x.a],t.teams[x.b],t.bo));trSettle(t);trPut(t)}
 }
 
 // ---- 画面 ----
@@ -3265,16 +3467,34 @@ function trTeam(tid,id){
   const input=h('input',{value:tm.name,maxLength:10,onchange:()=>{const v=input.value.trim();if(v){tm.name=v.slice(0,10);trPut(t)}input.value=tm.name}});
   trShow(btn('大会へ戻る',()=>{const v=input.value.trim();if(id!==0&&v){tm.name=v.slice(0,10);trPut(t)}trView(tid,'teams')},'go'),
     id===0?h('h1',{textContent:tm.name}):h('label',{className:'f'},h('span',{textContent:'チーム名'}),input),
-    h('p',{className:'note',textContent:id===0?'大会開始時点の選手データです。':`${TR_STR[tm.str][0]}・${TR_TYPE[tm.type]}　チーム名は変更できます。`}),
+    h('p',{className:'note',textContent:id===0?'大会開始時点の選手データです。':`${TR_STR[tm.str][0]}・${TR_TYPE[tm.type]}${tm.str==='S'?'(全能力+2)':''}　登録 ${tm.reg.length}人　外国籍 ${tm.players.filter(p=>p.nat).length}人　チーム名は変更できます。`}),
     h('div',{className:'tbl'},h('table',{},h('tr',{},h('th',{textContent:'選手'}),h('th',{textContent:'位置'}),...SK.map(x=>h('th',{textContent:x.slice(0,3)})),h('th',{textContent:'スタイル'})),
-      ...tm.players.map((p,i)=>tm.reg.includes(i)?h('tr',{},h('td',{textContent:`${p.num} ${p.name}`}),h('td',{textContent:p.pos}),...p.sk.map(v=>h('td',{textContent:v})),h('td',{textContent:STYLES[p.style][0]})):null).filter(Boolean))));
+      ...tm.players.map((p,i)=>tm.reg.includes(i)?h('tr',{},h('td',{},`${p.num} ${p.name}`,p.nat?h('small',{className:'nat',textContent:p.nat}):null),h('td',{textContent:p.pos}),...p.sk.map(v=>h('td',{textContent:v})),h('td',{textContent:STYLES[p.style][0]})):null).filter(Boolean))));
   sheet.scrollTop=0;
+}
+// [名前, 値, 表示, 規定(1試合あたりの本数とその列)]
+const TR_RANKS=[['得点',s=>points(s),v=>v+'点'],['決定率',s=>s.kill/s.att,v=>(v*100).toFixed(1)+'%',['att',5,'打数']],['ブロック',s=>s.bpt,v=>v+'本'],['エース',s=>s.ace,v=>v+'本'],
+  ['サーブ効果率',s=>(s.ace*100+s.eff*25-s.serr*25)/(s.srv*100),v=>(v*100).toFixed(1)+'%',['srv',5,'打数']],['レシーブ成功率',s=>(s.a+s.b)/s.rec,v=>(v*100).toFixed(1)+'%',['rec',5,'受数']]];
+let trRankSel=0;
+function trRankList(t){
+  const s=t.stats,[label,val,show,min]=TR_RANKS[trRankSel],games=t.groups.map((g,gi)=>trStandings(t,gi)).flat();
+  const played=Object.fromEntries(games.map(x=>[x.id,x.p])),done=t.matches.filter(m=>m.res).length;
+  const rows=s?Object.entries(s.p).map(([key,a])=>{const [tid,i]=key.split(':').map(Number),x=Object.fromEntries(SKEYS.map((k,j)=>[k,a[j+1]]));return {tid,p:t.teams[tid].players[i],g:a[0],x}})
+    .filter(r=>r.p&&(!min||r.x[min[0]]>=Math.max(1,min[1]*played[r.tid]))).map(r=>Object.assign(r,{v:val(r.x)})).filter(r=>min||r.v>0).sort((a,b)=>b.v-a.v||a.g-b.g):[];
+  let rank=0;rows.forEach((r,i)=>{if(!i||r.v!==rows[i-1].v)rank=i+1;r.rank=rank});
+  const list=rows.filter((r,i)=>i<20);
+  return h('div',{},h('div',{className:'seg trrank'},...TR_RANKS.map(([n],i)=>btn(n,()=>{const y=sheet.scrollTop;trRankSel=i;trView(t.id,'rank');sheet.scrollTop=y},i===trRankSel?'on':''))),
+    list.length?h('div',{className:'tbl'},h('table',{},h('tr',{},...['順位','選手','チーム','試合',label.replace(/^(サーブ|レシーブ)/,'')].map(x=>h('th',{textContent:x}))),
+      ...list.map(r=>h('tr',{className:r.tid===0?'sum':''},h('td',{textContent:r.rank}),h('td',{textContent:`${r.p.num} ${r.p.name}`}),h('td',{},trDot(t.teams[r.tid]),h('span',{textContent:t.teams[r.tid].name})),h('td',{textContent:r.g}),h('td',{textContent:show(r.v)}))))):
+      h('p',{className:'note',textContent:'まだ記録がありません。試合が終わると表示されます。'}),
+    h('p',{className:'note',textContent:`上位20人。リーグ戦の記録です(CSは含みません)。${min?`規定: ${min[2]}がチームの試合数×${min[1]}本以上の選手。`:''}`}),
+    done>(s?s.n:0)?h('p',{className:'note',textContent:'このアップデートより前に終わった試合の記録は含まれていません。'}):null);
 }
 function trView(id,tab){
   const t=trGet(id);if(!t)return trHome();
   trLeaveMatch();
   if(t.phase!=='done'&&!trPending(t).length){trSettle(t);trPut(t)}
-  const tabs=t.type==='knock'?[['cup','トーナメント表'],['teams','チーム']]:[['table','順位表'],['games','対戦'],...(t.cs?[['cs','CS']]:[]),['teams','チーム']];
+  const tabs=t.type==='knock'?[['cup','トーナメント表'],['teams','チーム']]:[['table','順位表'],['games','対戦'],['rank','成績'],...(t.cs?[['cs','CS']]:[]),['teams','チーム']];
   if(!tabs.some(x=>x[0]===tab))tab=t.type==='knock'?'cup':t.phase!=='league'&&t.cs?'cs':'table';
   const champ=t.phase==='done'?(t.champion!==null?h('div',{className:'trchamp'},h('small',{textContent:'優勝'}),h('b',{textContent:t.teams[t.champion].name}),t.champion===0?h('span',{textContent:'🏆 おめでとう!'}):null):
     h('div',{className:'trchamp'},h('small',{textContent:'各リーグの1位'}),...t.groups.map((g,gi)=>h('b',{textContent:`${'AB'[gi]}: ${t.teams[trStandings(t,gi)[0].id].name}`})))):null;
@@ -3293,7 +3513,7 @@ function trView(id,tab){
   }
   const groups=(f)=>t.groups.map((g,gi)=>h('div',{},h('h2',{textContent:t.leagues===2?'AB'[gi]+'リーグ':'リーグ'}),f(t,gi)));
   const body=tab==='table'?h('div',{},...groups(trTable),h('p',{className:'note',textContent:'順位は 勝ち点 → 勝率 → セット率 → 得点率 の順。表は横にスクロールできます。'})):
-    tab==='games'?h('div',{},...groups(trCross),trSchedList(t)):tab==='cs'?trCsView(t):tab==='cup'?h('div',{},trTree(t),h('p',{className:'note',textContent:'表は横にスクロールできます。'})):trTeamList(t);
+    tab==='games'?h('div',{},...groups(trCross),trSchedList(t)):tab==='rank'?trRankList(t):tab==='cs'?trCsView(t):tab==='cup'?h('div',{},trTree(t),h('p',{className:'note',textContent:'表は横にスクロールできます。'})):trTeamList(t);
   trShow(btn('大会一覧へ',trHome),h('h1',{textContent:t.type==='knock'?'トーナメント戦':'総当たりリーグ戦'}),h('p',{className:'note',textContent:trLabel(t)}),champ,next,
     h('div',{className:'seg trtabs'},...tabs.map(([k,l])=>btn(l,()=>trView(id,k),k===tab?'on':''))),body);
 }

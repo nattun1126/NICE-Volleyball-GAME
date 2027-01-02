@@ -329,35 +329,35 @@ body.eco .home::before,body.eco .home svg,body.eco .home h1,body.eco .home i,bod
 .sheet .tbl{max-height:none}
 button.trteam{display:flex;align-items:center;gap:4px}button.trteam span{flex:1}button.trteam small{color:var(--mute);font-size:11px}
 .sheet .trcs th,.sheet .trcs td{text-align:left}
-/* ホーム画面(明るい配色) */
-.sheet:has(>.home){--fg:#14213d;--mute:#4b5c7e;color:var(--fg);color-scheme:light;background:linear-gradient(180deg,#cfe4ff 0,#e9f2ff 40%,#f6f9ff 100%)}
-.sheet:has(>.home) .home{background:radial-gradient(120% 90% at 50% 0,#2b55a8,#0e2050);margin:0 0 10px;padding:10px 0 8px;box-shadow:0 6px 18px rgba(20,45,100,.28)}
-.sheet:has(>.home) .home svg{width:50px;height:50px}.sheet:has(>.home) .home h1{font-size:clamp(24px,7.8vw,38px)}.sheet:has(>.home) .home p{margin:0}
-.sheet:has(>.home) button{color:#14213d;background:#fff;border:1.5px solid #b9cbeb;box-shadow:0 2px 0 #c4d3ee}
-.sheet:has(>.home) button.on{color:#fff;background:linear-gradient(180deg,#3b7bf0,#1f55c8);border-color:#1f55c8;box-shadow:0 2px 0 #163f96}
-.sheet:has(>.home) button.go{color:#2b0d00;background:linear-gradient(180deg,#ffb15c,#f7743f);border-color:#e8692f}
-.sheet:has(>.home) button.primary{color:#fff;background:#1f55c8;border-color:#1f55c8;width:100%}
-.sheet:has(>.home) button.warn{color:#fff;background:#d8303f;border-color:#d8303f}
-.sheet:has(>.home) .htabs{position:sticky;top:-16px;z-index:3;display:grid;grid-template-columns:repeat(4,1fr);gap:5px;padding:8px 0;background:#dcebff;margin:0 -16px 4px;padding-left:16px;padding-right:16px}
-.sheet:has(>.home) .htabs button{white-space:pre-line;font-size:clamp(10px,2.8vw,12px);line-height:1.5;padding:6px 0;min-width:0}
-.sheet:has(>.home) .card{background:#fff;border:1px solid #d3e0f6;border-radius:16px;padding:12px;margin:10px 0;box-shadow:0 3px 12px rgba(30,60,120,.10)}
-.sheet:has(>.home) .card h2{margin:0 0 8px;font-size:16px;letter-spacing:.04em;color:#14213d;border-left:5px solid #f7743f;padding-left:8px}
-.sheet:has(>.home) .card h3{margin:10px 0 5px;font-size:12px;color:var(--mute)}
-.sheet:has(>.home) .card h2+h3{margin-top:0}
-.sheet:has(>.home) .note.center{text-align:center}
-.sheet:has(>.home) .teams{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
-.sheet:has(>.home) .card.team{margin:0;display:flex;flex-direction:column;gap:6px;align-items:center;min-width:0}
-.sheet:has(>.home) .tname{display:flex;align-items:center;gap:6px;max-width:100%}.sheet:has(>.home) .tname b{font-size:16px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+/* 全画面(ホームと同じ明るい配色) */
+.sheet{--fg:#14213d;--mute:#4b5c7e;color:var(--fg);color-scheme:light;background:linear-gradient(180deg,#cfe4ff 0,#e9f2ff 40%,#f6f9ff 100%)}
+.sheet .home{background:radial-gradient(120% 90% at 50% 0,#2b55a8,#0e2050);margin:0 0 10px;padding:10px 0 8px;box-shadow:0 6px 18px rgba(20,45,100,.28)}
+.sheet .home svg{width:50px;height:50px}.sheet .home h1{font-size:clamp(24px,7.8vw,38px)}.sheet .home p{margin:0}
+.sheet button{color:#14213d;background:#fff;border:1.5px solid #b9cbeb;box-shadow:0 2px 0 #c4d3ee}
+.sheet button.on{color:#fff;background:linear-gradient(180deg,#3b7bf0,#1f55c8);border-color:#1f55c8;box-shadow:0 2px 0 #163f96}
+.sheet button.go{color:#2b0d00;background:linear-gradient(180deg,#ffb15c,#f7743f);border-color:#e8692f}
+.sheet button.primary{color:#fff;background:#1f55c8;border-color:#1f55c8;width:100%}
+.sheet button.warn{color:#fff;background:#d8303f;border-color:#d8303f}
+.sheet .htabs{position:sticky;top:-16px;z-index:3;display:grid;grid-template-columns:repeat(4,1fr);gap:5px;padding:8px 0;background:#dcebff;margin:0 -16px 4px;padding-left:16px;padding-right:16px}
+.sheet .htabs button{white-space:pre-line;font-size:clamp(10px,2.8vw,12px);line-height:1.5;padding:6px 0;min-width:0}
+.sheet .card{background:#fff;border:1px solid #d3e0f6;border-radius:16px;padding:12px;margin:10px 0;box-shadow:0 3px 12px rgba(30,60,120,.10)}
+.sheet .card h2{margin:0 0 8px;font-size:16px;letter-spacing:.04em;color:#14213d;border-left:5px solid #f7743f;padding-left:8px}
+.sheet .card h3{margin:10px 0 5px;font-size:12px;color:var(--mute)}
+.sheet .card h2+h3{margin-top:0}
+.sheet .note.center{text-align:center}
+.sheet .teams{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+.sheet .card.team{margin:0;display:flex;flex-direction:column;gap:6px;align-items:center;min-width:0}
+.sheet .tname{display:flex;align-items:center;gap:6px;max-width:100%}.sheet .tname b{font-size:16px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .udot{display:inline-block;width:16px;height:16px;border-radius:50%;border:2px solid #8fa3c8;flex:none}
-.sheet:has(>.home) .card.team small{color:var(--mute)}
-.sheet:has(>.home) .tg{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid #e4ecfa}
-.sheet:has(>.home) .tg:last-child{border-bottom:0}.sheet:has(>.home) .tg button{min-width:72px;flex:none}
-.sheet:has(>.home) .uni{background:none;padding:0;margin:0}.sheet:has(>.home) .sw button{color:#fff;text-shadow:0 1px 3px #000,0 0 2px #000}
-.sheet:has(>.home) .sw button.on{border:3px solid #14213d;box-shadow:0 0 0 2px #ffd23f}
-.sheet:has(>.home) select{background:#fff;color:#14213d;border:1.5px solid #b9cbeb;border-radius:8px;padding:8px;width:100%;margin-top:6px}
-.sheet:has(>.home) details summary{background:#fff;border:1px solid #d3e0f6}
-.sheet:has(>.home) .hist>div{color:#fff}
-.sheet:has(>.home) .helps{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:2px 0 6px}
+.sheet .card.team small{color:var(--mute)}
+.sheet .tg{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid #e4ecfa}
+.sheet .tg:last-child{border-bottom:0}.sheet .tg button{min-width:72px;flex:none}
+.sheet .uni{background:none;padding:0;margin:0}.sheet .sw button{color:#fff;text-shadow:0 1px 3px #000,0 0 2px #000}
+.sheet .sw button.on{border:3px solid #14213d;box-shadow:0 0 0 2px #ffd23f}
+.sheet select{background:#fff;color:#14213d;border:1.5px solid #b9cbeb;border-radius:8px;padding:8px;width:100%;margin-top:6px}
+.sheet details summary{background:#fff;border:1px solid #d3e0f6}
+.sheet .hist>div{color:#fff}
+.sheet .helps{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:2px 0 6px}
 .sw button,.sw button.on{color:#fff;text-shadow:0 1px 3px #000}
 .home::before,.home h1{animation:none}
 .home svg{filter:none}
@@ -390,8 +390,51 @@ button.trteam{display:flex;align-items:center;gap:4px}button.trteam span{flex:1}
 @media (prefers-reduced-motion:reduce){.nt,.nt::after{animation:none!important}}
 .seg.trrank{flex-wrap:wrap}.seg.trrank>*{flex:1 0 30%}
 .trrank+.tbl th,.trrank+.tbl td{padding-left:5px;padding-right:5px}
+/* 全画面共通の明るい配色 */
+.sheet{--gold:#b4560a;--teal:#1f55c8}
+.sheet h1{color:#14213d}.sheet .home h1{color:transparent}
+.sheet header p{color:#d9620f}
+.sheet h3,.sheet h3.step,.sheet .trcol h3,.sheet .trchamp small,.sheet .sheet td small.nat,.sheet td small.nat,.sheet .pc .top em{color:#b4560a}
+.sheet h2{color:#3d4d70}
+.sheet section,.sheet .rec div,.sheet .pr,.sheet .ht,.sheet .trm,.sheet .trnext,.sheet .trchamp,.sheet .res .sets div,.sheet .res .mvp,.sheet .counter,.sheet .uni{background:#fff;color:#14213d;box-shadow:0 3px 10px rgba(30,60,120,.10)}
+.sheet section,.sheet .rec div,.sheet .pr,.sheet .ht,.sheet .trm,.sheet .res .sets div{border:1px solid #d3e0f6}
+.sheet .uni{background:none;box-shadow:none}
+.sheet .ht{border-left:4px solid #f7743f}.sheet .ht dt{color:#1f55c8}
+.sheet .hist>div,.sheet .hist>div *{color:#14213d}.sheet .hist>div{background:#fff;border:1px solid #d3e0f6}.sheet .hist i{color:#201500}.sheet .hist .l i{color:#fff}
+.sheet .rec span{color:#b4560a}
+.sheet .tabs,.sheet .cats{background:#dcebff}
+.sheet .tbl{background:#fff;border-color:#c6d6f2}
+.sheet .tbl th,.sheet .tbl td{border-bottom-color:#e1e9f8}
+.sheet .tbl th{color:#1f55c8}
+.sheet .tbl th:first-child,.sheet .tbl td:first-child{background:#eaf1ff}
+.sheet .tbl tr.sum td{background:#fff3d6}
+.sheet #who,.sheet .f input,.sheet .f select{background:#fff;color:#14213d;border:1.5px solid #b9cbeb}
+.sheet .g{background:#d8e3f7}.sheet .g i{background:#2f6bd8}
+.sheet .steps span{border-bottom-color:#b9cbeb;opacity:.7}.sheet .steps span.on{border-color:#f7743f;opacity:1}
+.sheet .counter{border:1px solid #c6d6f2}.sheet .counter b{color:#b4560a}.sheet .counter b.ok{color:#127a45}
+.sheet button.pc{color:#14213d;border:2px solid #c6d6f2}
+.sheet button.pc.on{color:#14213d;background:#fff4da;border-color:#f7743f;box-shadow:0 2px 0 #e8a060}
+.sheet .pc .top u{border-color:#8fa3c8}.sheet .pc.on .top u{background:#f7743f;border-color:#f7743f;color:#fff}
+.sheet .pc .sty .bad{color:#c22330}.sheet .pc .sty .good{color:#127a45}.sheet .pc .sty .tag{background:#dde8fb}
+.sheet .pc .bars i{background:#dde6f6}.sheet .pc .bars s{background:#2f6bd8}
+.sheet button.spot{background:#fff;border:2px solid #fff;border-top:6px solid var(--pc);color:#14213d}
+.sheet button.spot.on{background:#fff4da;color:#14213d;outline:3px solid #14213d}
+.sheet .pr small,.sheet .pl small{opacity:.9}
+.sheet .foot{background:linear-gradient(180deg,transparent,#eef5ff 35%)}
+.sheet details summary{color:#14213d}
+.sheet .res .head b{filter:drop-shadow(0 3px 0 #0003)}
+.sheet .res.lose .head b{color:#52668c;text-shadow:0 3px 0 #0002}
+.sheet .res .mvp{border:3px solid #f2b22a}.sheet .res.lose .mvp{border-color:#8fa3c8}
+.sheet .res .mvp em,.sheet .res .mvp strong{color:#b4560a}
+.sheet .res.lose .fx i{background:#52668c66}
+.sheet .trnext,.sheet .trchamp{border:2px solid #f2b22a}
+.sheet .trnext i,.sheet .trm .ln.win{color:#b4560a}
+.sheet .trm .ln{opacity:.85}.sheet .trdot{border-color:#14213d55}
+.sheet .trbtn{border-color:#f2b22a}
+.sheet .tbl table{min-width:100%}
+#rfb{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font-size:19px;font-weight:900;text-shadow:0 0 3px #000,0 2px 6px #000;pointer-events:none;opacity:0;transition:opacity .2s;z-index:2}
 </style>
-<div id="app"><div id="tags" hidden></div><div id="score" hidden></div><div id="msg"></div><div id="tut" hidden></div><div id="marks"></div><div id="ring" hidden></div><div id="pow" hidden><i></i></div><div id="fb"></div><div id="cele" hidden></div><div id="sp" hidden></div><div id="spchip" hidden></div><div id="judge" hidden></div><div id="grade" hidden></div><div id="note" hidden></div><div id="info" hidden></div><div id="buff" hidden></div><div id="renda" hidden>連打！</div><div id="tools" hidden></div><div id="stick" hidden><i></i></div><button id="act" type="button" class="go" hidden></button><div id="dock"></div><div id="to" hidden></div><div id="sheet" class="sheet" hidden></div></div>
+<div id="app"><div id="tags" hidden></div><div id="score" hidden></div><div id="msg"></div><div id="tut" hidden></div><div id="marks"></div><div id="ring" hidden></div><div id="pow" hidden><i></i></div><div id="fb"></div><div id="rfb"></div><div id="cele" hidden></div><div id="sp" hidden></div><div id="spchip" hidden></div><div id="judge" hidden></div><div id="grade" hidden></div><div id="note" hidden></div><div id="info" hidden></div><div id="buff" hidden></div><div id="renda" hidden>連打！</div><div id="tools" hidden></div><div id="stick" hidden><i></i></div><button id="act" type="button" class="go" hidden></button><div id="dock"></div><div id="to" hidden></div><div id="sheet" class="sheet" hidden></div></div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 <script>
 'use strict';
@@ -457,16 +500,16 @@ try{const n=JSON.parse(localStorage.getItem(NKEY));if(Array.isArray(n))CNAMES=CN
 const saveNames=()=>{try{localStorage.setItem(NKEY,JSON.stringify(CNAMES))}catch(e){}};
 // ---- プレースタイル・コンディション・能力補正 ----
 const STYLES={
-  PH:['パワーヒッター','パワー80%以上の強打は、35%で相手のレシーブを弾き飛ばします。'],
-  TE:['テクニシャン','スパイクがブロックに当たると、35%でブロックアウトにします。'],
-  PA:['パサー','レシーブのタップがやさしくなり(+2)、サーブレシーブでAパスを返しやすくなります。'],
+  PH:['パワーヒッター','パワー80%以上の強打は、30%でタイミングが合ったレシーブも大きく弾き飛ばします。'],
+  TE:['テクニシャン','スパイクがブロックに当たると、25%でブロックアウトにします。'],
+  PA:['パサー','サーブレシーブの「ぴったり」の幅が±0.05秒広がります(自動の選手はAパスを返しやすくなります)。'],
   WB:['ウォールブロッカー','ブロックで弾き飛ばされにくくなります。ブロックアウトされにくく、ブロックポイントを取ると3ラリーの間チーム全員の全能力+3。'],
   BS:['ビッグサーバー','サーブが非常に速く、ジャンプ系サーブの着地点がずれません。サービスエースを取ると、3ラリーの間チーム全員の全能力+3。'],
   MM:['ムードメーカー','3点以上負けていると、コートの味方全員の全能力+3。'],
   CL:['クローザー','自分のチームが20点以上(15点のセットは12点以上)で、コートの味方全員の全能力+3。'],
   SP:['スピードスター','移動速度が25%速くなります。ミドルは平行トスのブロックに間に合いやすくなります。'],
   RM:['リードマスター','前衛にいると、相手のトスの0.3秒前に上がる先が分かります。'],
-  DG:['ディガー','守備範囲が広がり(+2)、弾かれそうなボールをコート内に残しやすくなります。'],
+  DG:['ディガー','守備範囲が広がり(+2)、スパイクレシーブの「ぴったり」の幅が±0.05秒広がります。自動の選手は弾かれそうな球をコート内に残しやすくなります。'],
   BO:['ブースター','セット開始からどちらかが5点になるまで、コートの味方全員の全能力+3。']};
 const SLOTS=['S','OH','MB','OP','OH','MB'],SLOT_NAME=['セッター','OH(1)','MB(1)','オポジット','OH(2)','MB(2)'];
 const SQUAD_NEED={S:1,OH:2,MB:2,OP:1,L:1},AI_SQUAD={S:2,OH:4,MB:4,OP:2,L:2};
@@ -1153,7 +1196,7 @@ function inc(a,k){if(!a||G.tut)return;G.stats[a.team][a.idx][k]++;const c=CAREER
 const pct=(n,d)=>d?(n/d*100).toFixed(1):'-';
 const points=(s)=>s.kill+s.bpt+s.ace;
 const COLS=[['総得点',points],['打数',s=>s.att],['決定',s=>s.kill],['被ブロック',s=>s.blk],['ミス',s=>s.aerr],['決定率%',s=>pct(s.kill,s.att)],['効果率%',s=>pct(s.kill-s.blk-s.aerr,s.att)],['内バック打数',s=>s.ba],['内バック決定',s=>s.bk],['内バックミス',s=>s.bm],['内バック決定率%',s=>pct(s.bk,s.ba)],['ブロック本数',s=>s.bpt],
-  ['サーブ打数',s=>s.srv],['エース',s=>s.ace],['ミス',s=>s.serr],['効果',s=>s.eff],['効果率%',s=>pct(s.ace*100+s.eff*25-s.serr*25,s.srv*100)],['受数',s=>s.rec],['Aパス',s=>s.a],['Bパス',s=>s.b],['成功率%',s=>pct(s.a+s.b,s.rec)]];
+  ['サーブ打数',s=>s.srv],['エース',s=>s.ace],['ミス',s=>s.serr],['効果',s=>s.eff],['効果率%',s=>pct(s.ace*100+s.eff*25-s.serr*25,s.srv*100)],['受数',s=>s.rec],['Aパス',s=>s.a],['Bパス',s=>s.b],['成功率%',s=>pct(s.a+s.b*.5,s.rec)]];
 function resetBtn(t){let armed=false;
   const b=btn('通算成績をリセット',()=>{if(!armed){armed=true;b.textContent='もう一度押すと全部消えます(全チーム)';b.classList.add('on');return}
     CAREER=emptyStats(4);saveCareer();showStats(t,true)},'wide');return b}
@@ -1164,14 +1207,14 @@ function showStats(t=0,career=false){
   const tab=(label,on,fn)=>btn(label,fn,on?'on':'');
   const total=Object.fromEntries(SKEYS.map(k=>[k,src[t].reduce((n,p)=>n+p[k],0)]));
   const tr=(cells,head,cls)=>h('tr',{className:cls||''},...cells.map(c=>h(head?'th':'td',{textContent:c})));
-  const rows=sq[t].map((p,i)=>tr([p.num+' '+p.name,...COLS.map(c=>c[1](src[t][i]))]));
+  const rows=sq[t].map((p,i)=>[p,src[t][i]]).sort((a,b)=>points(b[1])-points(a[1])||a[0].num-b[0].num).map(([p,s])=>tr([p.num+' '+p.name,...COLS.map(c=>c[1](s))]));
   const inMatch=G.phase!=='menu'&&G.phase!=='over';
   sheet.replaceChildren(G.phase==='select'?btn('← スタメン選びに戻る',()=>G.backTo(),'go'):G.phase==='over'?btn('← 試合結果に戻る',()=>showResult(),'go'):inMatch?tabBar('stats'):btn('閉じる',()=>{sheet.hidden=true;if(G.phase==='menu')menu()},'go'),h('h2',{textContent:'スタッツ'}),
     row(...names.map((n,k)=>tab(n,t===k,()=>showStats(k,career)))),
     all?h('span'):row(tab('この試合',!career,()=>showStats(t,false)),tab('通算',career,()=>showStats(t,true))),
     h('div',{className:'tbl'},h('table',{},h('thead',{},tr(['選手',...COLS.map(c=>c[0])],true)),h('tbody',{},...rows,tr(['合計',...COLS.map(c=>c[1](total))],false,'sum')))),
     career?resetBtn(t):null,
-    h('p',{className:'note',textContent:'列は左から、総得点、アタック(打数〜効果率)、内バックアタック(アタックのうちバックアタックだけ)、ブロック、サーブ、レシーブ。表は横にスクロールできます。サーブ効果率=(エース×100+効果×25−ミス×25)÷打数。'}));
+    h('p',{className:'note',textContent:'選手は総得点の多い順。成功率は(Aパス×100+Bパス×50)÷受数。列は左から、総得点、アタック(打数〜効果率)、内バックアタック(アタックのうちバックアタックだけ)、ブロック、サーブ、レシーブ。表は横にスクロールできます。サーブ効果率=(エース×100+効果×25−ミス×25)÷打数。'}));
   sheet.hidden=false;
 }
 
@@ -1297,8 +1340,6 @@ const setAct=(label,fn)=>{G.act={label,fn}};
 const rangeOf=(n)=>(.5+(n+LV-1)*1.5/9)*1.15*1.25; // 守備範囲の半径(m)
 const rcvRange=(a)=>rangeOf(Math.max(0,a.eff(RCV)-DOWN(RCV)-1)+(a.d.style==='DG'?2:0)+(a.d.pos==='L'?2:0))*(a.d.pos==='L'?1.15:1);
 const tapLv=(a)=>G.tut&&a.team===0?10:a.eff(RCV)-1+(a.d.style==='PA'?2:0)+(a.d.pos==='L'?2:0); // タップのやさしさ
-const TAPC=2.4; // Cになる幅(Aの何倍か)
-const tapWin=(n)=>.055+.0127*n; // Aになる時間の幅(秒)
 const contactH=(n)=>NETH+.17+(n+LV-1)*.062;            // 打点の高さ
 const blockJH=(a)=>Math.max(.06,contactH(a.eff(JMP))+.07-2.45);
 const serveMiss=(n)=>clamp(.7-n*.035,.25,.7);                  // タイミングバーのミス割合
@@ -1564,12 +1605,13 @@ function serveUI(sv){
   const hit=()=>{if(stopped)return;stopped=true;const q=bar.p;
     const res=q>=critAt&&q<=critAt+crit?'crit':q>=okAt&&q<=okAt+ok?'ok':'miss';
     const f=$('fb');f.textContent={crit:'クリティカル!',ok:'ナイス!',miss:'ミス…'}[res];f.style.color={crit:'#ff5a5a',ok:'#ffd23f',miss:'#c3cede'}[res];f.style.opacity=1;clearTimeout(fbTimer);fbTimer=setTimeout(()=>f.style.opacity=0,800);
-    after(.4,()=>{clearUI();doServe(sv,0,type,target,res)})};
+    const net=res==='ok'&&!G.tut&&Math.random()<.15; // 緑で打っても15%はネットかアウト
+    after(.4,()=>{clearUI();doServe(sv,0,type,target,net?'miss':res)})};
   const press=(e)=>{e.preventDefault();hit()};
   dock.replaceChildren(h('div',{id:'bar',onpointerdown:press},zone(okAt,ok,'#3f7d53'),zone(critAt,crit,'#ffd23f'),cur),row(h('button',{type:'button',className:'go',textContent:'タップで止める',onpointerdown:press})));
   aimMark.visible=true;aimMark.position.set(target.x,.02,target.z);aimMark.scale.setScalar((type==='jump'?2.2:type==='jf'?1.4:1)*1.3);
   G.input={down:(e)=>{if(stopped)return;const p=floorPoint(e);if(p&&p.z<-.3){target=V(clamp(p.x,-4.3,4.3),0,clamp(p.z,-8.8,-1.5));aimMark.position.set(target.x,.02,target.z)}},
-    tick:(dt)=>{if(stopped)return;bar.p+=bar.dir*dt*1.7*BARV[type];if(bar.p>1){bar.p=1;bar.dir=-1}if(bar.p<0){bar.p=0;bar.dir=1}cur.style.left=`calc(${bar.p*100}% - 2px)`}};
+    tick:(dt)=>{if(stopped)return;bar.p+=bar.dir*dt*1.7*1.2*BARV[type];if(bar.p>1){bar.p=1;bar.dir=-1}if(bar.p<0){bar.p=0;bar.dir=1}cur.style.left=`calc(${bar.p*100}% - 2px)`}};
   if(G.auto)after(.3,()=>{bar.p=okAt+rnd(-.25,ok+.25);hit()});
 }
 function cpuServe(team=1){
@@ -1605,7 +1647,7 @@ function doServe(sv,team,type,target,res){
     // ミス以外のサーブは、速すぎて奥へ抜けないように弾道をゆるめる
     if(res!=='miss')for(let i=0;i<8;i++){const l=simulate(hitPos,v,spin).land;if(Math.abs(l.x)<=4.4&&Math.abs(l.z)<=8.85)break;contact.x*=.95;contact.z*=.93;dur*=1.02;v=aimOver(hitPos,contact,dur,spin,.12).v}
     after(.12,()=>a.pose=jumping?'land':'ready');after(.45,()=>{a.auto=a!==G.me;const [hx,hd]=home(T,sv);move(T,sv,hx,sv.front?1:hd,'ready')});
-    incoming({from:hitPos,v,spin,reliefSrv,rate:big?1.3:1,wob:type==='jf'?Math.max(1.8,S.wob*(res==='crit'?1.3:1)*(.55+sk*.09)):S.wob*(res==='crit'?1.3:1),noDrift:type!=='float'||big,dip:type==='jf',hitter:team,serve:true,crit:res==='crit',hard:clamp((type==='jump'?.3:type==='jf'?.2:.1)+sk*.05+(res==='crit'?.2:0)+(big?.12:0),0,1)});
+    incoming({from:hitPos,v,spin,reliefSrv,rate:big?1.3:1,wob:type==='jf'?1.15*Math.max(1.8,S.wob*(res==='crit'?1.3:1)*(.55+sk*.09)):S.wob*(res==='crit'?1.3:1),noDrift:type!=='float'||big,dip:type==='jf',hitter:team,serve:true,crit:res==='crit',hard:clamp((type==='jump'?.3:type==='jf'?.2:.1)+sk*.05+(res==='crit'?.2:0)+(big?.12:0),0,1)});
   }}]);
   G.clapFlight=G.flight; // この球が打たれるまで手拍子を続ける
   const off=a.palm('hit'),stand=hitPos.clone().sub(V(off.x,0,off.z+(-s)*.08));
@@ -1633,7 +1675,7 @@ function passRoll(rcv,timing,hard,dive,noise=rnd(-.18,.18)){
   const w=rcv+LV,s=.22+w*.07-{A:0,B:.13,C:.26}[timing]-hard*Math.max(0,.42-w*.03)-(dive?.1:0)+noise;
   return s>.68?'A':s>.46?'B':s>.12?'C':null;
 }
-let fbTimer;
+let fbTimer,rfbTimer;
 const hotGlow=new THREE.Mesh(new THREE.SphereGeometry(BR*1.9,20,14),new THREE.MeshBasicMaterial({color:'#ff2020',transparent:true,opacity:.42,depthWrite:false}));hotGlow.visible=false;ball.add(hotGlow);
 // サーブレシーブ: 成功(A・Bパス)の目安は レシーブ0で20%、5で40%、10で60%。強いサーブほど下がり、タップが正確なほど上がる
 const srvRate=(a,hard,dive)=>clamp(.2+.04*Math.min(12,a.eff(RCV))+SRV_ADJ-(hard-.45)*.2+(a.d.style==='PA'?.1:0)-(dive?.04:0),.04,.9);
@@ -1643,17 +1685,26 @@ function srvGrade(a,timing,hard,dive){ // timing: 'A'|'B'|'C'(自チームのタ
   if(Math.random()<p)return Math.random()<(timing==='A'?.7:timing?.35:.55)?'A':'B';
   return Math.random()<({A:.15,B:.25,C:.5}[timing]??.22)?null:'C';
 }
-const srvWin=(a)=>(.065+.006*Math.min(12,a.eff(RCV)))*(a.d.style==='PA'?1.15:1); // Aになる時間の幅(秒)
+// タップの「ぴったり」幅(秒)。レベル0・1が±0.01、1上がるごとに+0.01。外側に0.05秒ずつ「やや」「すぎ」、その外はミス
+const TAP_STEP=.05;
+function pitWin(a,serve,spike){
+  if(G.tut)return .25;
+  const lv=clamp(a.eff(RCV)+(a.d.pos==='L'?2:0),1,12);
+  return lv*.01+((serve&&a.d.style==='PA')||(spike&&a.d.style==='DG')?TAP_STEP:0);
+}
+const tapCode=(e,p)=>e<=p+1e-9?'P':e<=p+TAP_STEP?'S':e<=p+TAP_STEP*2?'X':'M';
 function setHot(on){ballMat.color.set(on?'#ff4747':'#fff');ballMat.emissive.set(on?'#b00000':'#000');hotGlow.visible=on}
-function feedback(dt,win){const e=Math.abs(dt),f=$('fb');
-  const [t,c]=e<=win?['ぴったり!','#ffd23f']:e<=win*TAPC?(dt<0?['少し早い','#7fd4ff']:['少し遅い','#ff9a6b']):(dt<0?['早すぎ','#7fd4ff']:['遅すぎ','#ff9a6b']);
-  f.textContent=t;f.style.color=c;f.style.opacity=1;clearTimeout(fbTimer);fbTimer=setTimeout(()=>f.style.opacity=0,900)}
+function feedback(dt,win,who,block){const f=$(who?'rfb':'fb'),early=dt<0;
+  if(who){const W=app.clientWidth,H=app.clientHeight,p=fp()&&(who===G.me||who.self)?{x:W/2,y:H*.68}:screen(V(who.pos.x,.3,who.pos.z+sideSign(who.team)*.9));
+    f.style.left=clamp(p.x,60,W-60)+'px';f.style.top=clamp(p.y,110,H-110)+'px'}
+  const [t,c]={P:['ぴったり!','#ffd23f'],S:early?['少し早い','#7fd4ff']:['少し遅い','#ff9a6b'],X:early?['早すぎ','#7fd4ff']:['遅すぎ','#ff9a6b'],M:who&&!block?['ミス…','#c3cede']:early?['早すぎ','#7fd4ff']:['遅すぎ','#ff9a6b']}[tapCode(Math.abs(dt),win)];
+  f.textContent=t;f.style.color=c;f.style.opacity=1;if(who){clearTimeout(rfbTimer);rfbTimer=setTimeout(()=>f.style.opacity=0,900)}else{clearTimeout(fbTimer);fbTimer=setTimeout(()=>f.style.opacity=0,900)}}
 // 飛んでくるボール(サーブ/スパイク)を受ける側の処理
 function incoming(o){
   const R=G.teams[1-o.hitter];
   if(o.hitter===0){G.mark=null;openMark()}
   let dip=null;
-  if(o.dip){dip={s:Math.random()<.5?-1:1,m:Math.pow(Math.random(),2.5),ph:rnd(0,6),ph2:rnd(0,6)}; // 大きい揺れほどまれ
+  if(o.dip){dip={s:Math.random()<.5?-1:1,m:1.15*Math.pow(Math.random(),2.5),ph:rnd(0,6),ph2:rnd(0,6)}; // 大きい揺れほどまれ
     const base=simulate(o.from,o.v,o.spin,o.wob,!o.noDrift,{...dip,m:0}).land,inC=(p)=>Math.abs(p.x)<=4.5&&Math.abs(p.z)<=9;
     if(inC(base))for(let i=0;i<5&&!inC(simulate(o.from,o.v,o.spin,o.wob,!o.noDrift,dip).land);i++)dip.m*=.6;
     G.dips=G.dips||[];if(G.dips.length<500)G.dips.push(dip.s*dip.m)}
@@ -1705,21 +1756,46 @@ function incoming(o){
   const noTouch=()=>{a.pose='ready';G.flight.events=[dead]}; // 触らずに見送る(アウトやブロックアウトは自分の得点になる)
   const shank=(text)=>{
     // ディガー: 弾かれそうな球もコート内に残す(タップしなかったときは除く)
-    if(a.d.style==='DG'&&!(o.crush&&o.hitter===1)&&!(mine&&G.recv&&!G.recv.done)&&Math.random()<.6){styleFx(a);pass(R,c,cp.clone(),'C',!!o.serve,true);msg('ディガー!','弾かれずにつないだ');return}
+    if(a.d.style==='DG'&&!o.crush&&!mine&&Math.random()<.6){styleFx(a);pass(R,c,cp.clone(),'C',!!o.serve,true);msg('ディガー!','弾かれずにつないだ');return}
     const from=ball.position.clone();from.y=clamp(from.y,.5,1.8);a.pose=dive?'dive':shape;sfx('receive');setHot(false);R.s1=false;
     // 強い球は大きくはじかれる。弱い球は近くに短く上がる
     const i=clamp(Math.round(tc/DT),1,sim.s.length-1),vin=sim.s[i].clone().sub(sim.s[i-1]).divideScalar(DT);
     if(o.crush||(o.hard||0)>=.4)bigDeflect(R,c,from,vin,o,text);else popUp(R,c,from,o,text)};
   // チャンスボールは、触れれば必ずA・Bパス
   const lift=(g)=>o.chance?(g==='A'?'A':'B'):g;
+  const swing=()=>{const i=clamp(Math.round(tc/DT),1,sim.s.length-1),from=ball.position.clone();from.y=clamp(from.y,.5,1.8);
+    a.pose=dive?'dive':shape;sfx('receive');setHot(false);R.s1=false;return {from,vin:sim.s[i].clone().sub(sim.s[i-1]).divideScalar(DT)}};
+  const blown=()=>{if(o.by)styleFx(o.by,true);const h=swing();bigDeflect(R,c,h.from,h.vin,o,'強烈なスパイクに弾き飛ばされた')};
+  // タップを大きく外した: 強打とクリティカルサーブは拾えない所まで弾く。ほかは大きく乱れるか相手コートへ
+  const missed=()=>{
+    if(G.tut){tutShank(R);return}
+    const {from}=swing(),rs=sideSign(R.t);G.kinds=G.kinds||{};
+    if(o.strong||o.crit){
+      const v=Math.random()<.5?V(rnd(-4,4),rnd(8,10),rs*rnd(13,16)):V((Math.random()<.5?-1:1)*rnd(13,16),rnd(6,8),rs*rnd(0,3)),spin=V(rnd(-8,8),0,rnd(-8,8));
+      G.kinds.blownOut=(G.kinds.blownOut||0)+1;msg('大きく弾かれた!','カバーできません');
+      fly(from,v,spin,0,[{t:simulate(from,v,spin).landT,fn:()=>point(o.dead?o.dead.win:o.hitter,o.serve?'サービスエース':'レシーブが崩れた')}]);return}
+    G.kinds.wild=(G.kinds.wild||0)+1;
+    if(Math.random()<.5){returnOver(R,c,from,o);return}
+    coverChase(R,c,from,V(rnd(-5,5),rnd(6.5,9),rs*rnd(-1.5,5)),o,'レシーブが大きく乱れた!',true)};
+  // timing: 自分のタップは 'P'ぴったり/'S'やや/'X'すぎ/'M'ミス。自動の選手は 'A'/'B'/'C'/null
   const contact=(timing)=>{a.spd=null;
     const gap=Math.hypot(a.pos.x-cp.x,a.pos.z-cp.z);
     if(gap>(isMe?pick.rg+.3:1.2)){if(o.chance&&!isMe)a.travel(goal,.08);else{G.flight.events=[{t:dead.t,fn:dead.fn}];msg('届かなかった');return}}
-    const srv=o.serve&&!o.chance,auto=!mine;
-    if(!timing&&!(srv&&auto)){if(o.chance)timing='B';else{shank('タイミングが合わない');return}}
-    if(isMe&&gap>.9)timing=timing==='A'?'B':'C';
-    if(o.crush){if(o.by&&o.by.d.style==='PH')styleFx(o.by,true);shank('強烈なスパイクに弾き飛ばされた');return}
-    let grade=srv?srvGrade(a,auto?null:timing,o.hard||.3,dive):lift(passRoll(R.t===0?6:Math.max(0,tapLv(a)-DOWN(RCV)),timing,o.hard||.3,dive,rnd(-.18,.18)));
+    const srv=o.serve&&!o.chance;
+    let grade;
+    if(mine){
+      if(o.chance)grade=timing==='P'?'A':'B';
+      else if(timing==='M'){missed();return}
+      else if(o.crush){blown();return}
+      else if(timing==='P')grade='A';
+      else if(timing==='S')grade=Math.random()<.5?'B':'C';
+      else if(Math.random()<.5)grade='C';
+      else{const h=swing();popUp(R,c,h.from,o,'レシーブが乱れた');return}
+    }else{
+      if(!timing&&!srv){if(o.chance)timing='B';else{shank('タイミングが合わない');return}}
+      if(o.crush){blown();return}
+      grade=srv?srvGrade(a,null,o.hard||.3,dive):lift(passRoll(R.t===0?6:Math.max(0,tapLv(a)-DOWN(RCV)),timing,o.hard||.3,dive,rnd(-.18,.18)));
+    }
     if(o.reliefSrv&&grade==='A')grade='B'; // リリーフサーバーのサーブはBパス以下
     if(!grade){shank(a.d.num+' '+a.d.name+' レシーブ'+a.eff(RCV));return}
     pass(R,c,cp.clone(),grade,!!o.serve,dive,{chance:o.chance});
@@ -1731,7 +1807,7 @@ function incoming(o){
       if(user&&!pressed){noTouch();return}
       a.pose='slide';
       if(o.chance&&Math.hypot(a.pos.x-cp.x,a.pos.z-cp.z)>grab+.35){a.travel(goal,.08);a.pos.set(goal.x,0,goal.z)}
-      if(o.crush&&Math.hypot(a.pos.x-cp.x,a.pos.z-cp.z)<=grab+.35){if(o.by&&o.by.d.style==='PH')styleFx(o.by,true);shank('強烈なスパイクに弾き飛ばされた')}
+      if(o.crush&&Math.hypot(a.pos.x-cp.x,a.pos.z-cp.z)<=grab+.35)blown();
       else if(Math.hypot(a.pos.x-cp.x,a.pos.z-cp.z)<=grab+.35){G.chase[0]++;if(a.d.style==='SP')styleFx(a);a.pose='slide';pass(R,c,cp.clone(),o.chance?(Math.random()<.4?'A':'B'):o.serve?(Math.random()<srvRate(a,o.hard||.3,true)*.8?'B':'C'):Math.random()<(.1+rcv*.05)*(1-(o.hard||0))?'B':'C',!!o.serve,true,{chance:o.chance,slid:true})}
       else{G.chase[1]++;a.go(a.pos.x,a.pos.z);G.flight.events=[dead];msg('届かなかった')}};
     if(user){const base=a.speed();let taps=[];
@@ -1743,12 +1819,13 @@ function incoming(o){
     if(o.chance)G.flight.events.sort((x,y)=>x.t-y.t);
   }else if(mine){
     let grade=null;
-    const win=o.serve&&!o.chance&&!G.tut?srvWin(a)*(dive?.9:1):tapWin(tapLv(a))*(1-(o.hard||.4)*.45)*(dive?.8:1);
-    G.flight.events=[{t:tc+win*TAPC*TS*BK(),fn:()=>{if(!G.recv.done){G.recv.done=true;noTouch();return}contact(grade)}}];
+    const win=pitWin(a,o.serve&&!o.chance,!!o.by),per=()=>TS*((G.flight&&G.flight.rate)||BK()),late=win+TAP_STEP*2+.12;
+    G.flight.events=[{t:tc+late*per(),fn:()=>{if(!G.recv.done){G.recv.done=true;noTouch();return}contact(grade)}}];
     G.recv={tc,win,c,done:false,set:(g)=>{grade=g;const f=G.flight;const now=f.t>=tc;f.events=[{t:now?f.t:tc,fn:()=>contact(g)}]}};
-    const tap={down:()=>{const r=G.recv;if(!r||r.done||!G.flight)return;const dt=(G.flight.t-r.tc)/(TS*BK());if(dt<-1.4)return;r.done=true;
-      const e=Math.abs(dt),g=e<=r.win?'A':e<=r.win*2?'B':e<=r.win*TAPC?'C':null;feedback(dt,r.win);a.pose=dive?'dive':shape;r.set(g)},
-      tick:()=>{const r=G.recv;if(!r||r.done||!G.flight)return;const left=(r.tc-G.flight.t)/(TS*BK());
+    const tap={down:()=>{const r=G.recv;if(!r||r.done||!G.flight)return;
+        let dt=(G.flight.t-r.tc)/per();if(!G.manual&&G.frameAt)dt+=Math.min(.05,(performance.now()-G.frameAt)/1000); // 画面の更新の間の時間も数える
+        if(dt<-1.4)return;r.done=true;feedback(dt,r.win,a);a.pose=dive?'dive':shape;r.set(tapCode(Math.abs(dt),r.win))},
+      tick:()=>{const r=G.recv;if(!r||r.done||!G.flight)return;const left=(r.tc-G.flight.t)/per();
         if(G.auto&&left<=rnd(-.02,.06))G.input.down()}};
     G.input=tap;if(fp())setAct('レシーブ',()=>tap.down());
   }else{
@@ -2077,7 +2154,8 @@ function blockTap(D,att){
   const ideal=att.T2-.25*BK(),open=G.clock+.12;let jumped=false; // 打つ瞬間の少し前が最適
   msg('ブロック','相手が打つ直前にタップしてジャンプ');
   G.input={down:()=>{if(jumped||G.clock<open||!G.flight||!att.plan)return;jumped=true;
-      const off=(G.flight.t-ideal)/(TS*BK());feedback(off,.1);att.plan.perfect=Math.abs(off)<=.1;att.plan.did=true;
+      const off=(G.flight.t-ideal)/(TS*BK());const B=att.plan.list.map(c=>c.a),who=B.length?{team:D.t,self:B.includes(G.me),pos:V(B.reduce((n,a)=>n+a.pos.x,0)/B.length,0,B.reduce((n,a)=>n+a.pos.z,0)/B.length)}:null;
+      feedback(off,.1,who,true);att.plan.perfect=Math.abs(off)<=.1;att.plan.did=true;
       sfx('squeak');att.plan.list.forEach(c=>{blockJump(att.plan,c.a);c.a.tire();c.a.pose='block'})},
     tick:()=>{if(G.auto&&G.flight&&G.flight.t>=ideal)G.input.down()}};
 }
@@ -2193,7 +2271,7 @@ function spike(att){
   // 強打の約6%はライン際
   const lineShot=!spikeMiss&&!feint&&power>.4&&Math.random()<.06;
   if(lineShot){if(Math.random()<.5)tg.x=(tg.x<0?-1:1)*(4.5+rnd(-.045,.045));else{tg.z=-s*(9+rnd(-.045,.045));tg.x=clamp(tg.x,-4,4)}tg.z=-s*clamp(Math.abs(tg.z),2,9.05)}
-  const crush=power>=.8&&!feint&&!soft&&(T.t===1?Math.random()<(atk.d.style==='PH'?.7:.35):atk.d.style==='PH'&&Math.random()<.35);
+  const crush=power>=.8&&!feint&&!soft&&Math.random()<(atk.d.style==='PH'?.3:.2); // 強打は20%、パワーヒッターは30%でディグを弾き飛ばす
   if(T.t===0&&!G.tut){G.book.push({x:+tg.x.toFixed(2),d:+Math.abs(tg.z).toFixed(2),h:+hp.x.toFixed(2),k:feint?'f':'s'});if(G.book.length>60)G.book.shift()}
   let v,spin,speed;
   const to=tg.clone().setY(lineShot?BR:.2);
@@ -2217,7 +2295,7 @@ function spike(att){
   let blocked=null;
   if(feint){blocked=new Set(D.court.filter(c=>c.a.jt<c.a.jd));
     if(att.plan){if(D.t===1||att.plan.did)att.plan.list.forEach(c=>blocked.add(c));if(att.plan.fooled)blocked.add(att.plan.fooled)}}
-  incoming({from:hp,v,spin,wob:0,hitter:T.t,feint,blocked,crush,by:atk,chase:feint||soft,hard:clamp((speed-9)/18,0,1),why:feint?'フェイント成功':soft?'軟打が決まった':corner?'ロールショット決定':'スパイク決定'});
+  incoming({from:hp,v,spin,wob:0,hitter:T.t,feint,blocked,crush,by:atk,strong:att.strong,chase:feint||soft,hard:clamp((speed-9)/18,0,1),why:feint?'フェイント成功':soft?'軟打が決まった':corner?'ロールショット決定':'スパイク決定'});
 }
 // ロールショット: ブロックが跳んでいれば、60%で手に当たる軌道(跳ね返りは物理演算)、40%で手をかわす軌道にする
 function rollShot(hp,to,v,spin,speed,pre,list,seal){
@@ -2338,12 +2416,20 @@ function blockTouch(att,hit,speed){
   // ウォールブロッカーはブロックアウトされにくい
   if(wall&&f.isOut&&kind!=='吸い込み'&&Math.random()<.5){out=aim(at_(),at(1-T.t,rnd(-2.8,2.8),rnd(2.2,5.5),.9),rnd(1.3,1.6));f=fate();kind='ワンタッチ!'}
   const resist=wall?.5:1,dir=hit.cx>=0?1:-1;
-  const sideOut=()=>{out=V(dir*rnd(9,12),rnd(2,3.5),-s*rnd(.5,2));back=false};
-  const endOut=()=>{out=V(rnd(-1.5,1.5),rnd(6,8),-s*rnd(11.5,13.5));back=false};
-  const tech=()=>{if(att.o.c.a.d.style==='TE'&&Math.random()<.35*resist){kind='テクニシャン! ブロックアウト';sideOut();styleFx(att.o.c.a,true)}};
-  // 敵味方とも、強打(ゲージ8割以上)は20%、それ以外は10%でブロックアウト。残りは物理演算(ぴったりのブロックは強打以外は対象外)
-  if(!G.tut&&(!perfect||att.strong)&&Math.random()<(att.strong?.2:.1)*resist){
-    if(att.strong&&Math.random()<.5){endOut();kind='奥へブロックアウト'}else{sideOut();kind='サイドへブロックアウト'}}
+  // 物理演算を使わないブロックアウト: 両チーム側のサイドライン外・エンドライン奥・コーナー。near=打った側のコート
+  const OUTS={side:['サイドへブロックアウト',()=>V((Math.random()<.75?dir:-dir)*rnd(9,12),rnd(2,3.5),-s*rnd(.5,2))],
+    sideNear:['サイドへブロックアウト',()=>V((Math.random()<.75?dir:-dir)*rnd(9,12),rnd(2.5,4),s*rnd(.5,2.5))],
+    end:['奥へブロックアウト',()=>V(rnd(-1.5,1.5),rnd(6,8),-s*rnd(11.5,13.5))],
+    endNear:['後ろへブロックアウト',()=>V(rnd(-1.5,1.5),rnd(6.5,8.5),s*rnd(11.5,13.5))],
+    corner:['コーナーへブロックアウト',()=>V(dir*rnd(6.5,8),rnd(5,7),-s*rnd(8.5,10.5))],
+    cornerNear:['コーナーへブロックアウト',()=>V(dir*rnd(6.5,8),rnd(5,7),s*rnd(8.5,10.5))]};
+  const forceOut=(list)=>{const id=list[Math.floor(Math.random()*list.length)],[name,make]=OUTS[id],from=at_();out=make();back=false;kind=name;
+    for(let i=0;i<6;i++){const p=simulate(from,out,V()).land;if(Math.abs(p.x)>4.5+BR+.15||Math.abs(p.z)>9+BR+.15)break;out.multiplyScalar(1.12)}
+    G.kinds=G.kinds||{};G.kinds['out_'+id]=(G.kinds['out_'+id]||0)+1};
+  const tech=()=>{if(att.o.c.a.d.style==='TE'&&Math.random()<.25*resist){forceOut(['side','side','sideNear','corner','cornerNear']);kind='テクニシャン! ブロックアウト';styleFx(att.o.c.a,true)}};
+  // 敵味方とも、強打(ゲージ8割以上)は15%、それ以外は7%でブロックアウト。残りは物理演算(ぴったりのブロックは強打以外は対象外)
+  if(!G.tut&&(!perfect||att.strong)&&Math.random()<(att.strong?.15:.07)*resist)
+    forceOut(att.strong?['side','sideNear','end','endNear','corner','cornerNear']:['side','side','sideNear','sideNear','end','endNear','corner','cornerNear']);
   else if(!perfect||T.t===1)tech();
   if(att.rm&&a.T.court.some(c=>c.a===att.rm))styleFx(att.rm);
   const from=at_();
@@ -2699,7 +2785,7 @@ function levelText(k,v){
   if(k===JMP)return `打点はネットの上 約${Math.round((contactH(v)-NETH)*100)}cm。`+tier(['手首の上まで出ます。','腕まで出ます。','肘のあたりまで出ます。','肩のあたりまで出ます。']);
   if(k===TOS)return `乱れやすさ ${Math.round(clamp((13-w)/14,0,1)*100)}%。`+tier(['大きく乱れます。','少しブレます。','ほぼ狙いどおりです。','定位置にブレなく上がります。']);
   if(k===BLK)return `手に当たる幅 約${Math.round((.07+w*.006+BR)*200)}cm。`+tier(['弾き飛ばされやすいです。','ワンタッチが中心です。','硬く、相手コートに落とせます。','非常に硬く、高い確率で相手コートに落とします。']);
-  if(k===RCV)return `守備範囲は半径 約${Math.round(rangeOf(Math.max(0,v-DOWN(RCV)-1))*100)}cm。タップは`+tier(['かなりシビアです。','シビアです。','ややゆとりがあります。','ゆとりがあります。'])+'(パサーはタップ+2、ディガーは範囲+2、リベロは両方+2)';
+  if(k===RCV)return `守備範囲は半径 約${Math.round(rangeOf(Math.max(0,v-DOWN(RCV)-1))*100)}cm。タップの「ぴったり」は±${(clamp(v,1,12)/100).toFixed(2)}秒。`+'(パサーはサーブ、ディガーはスパイクの受けで+0.05秒。ディガーは範囲+2、リベロは両方+2)';
   if(k===SRV)return `タイミングバーのミス範囲 約${Math.round(serveMiss(v)*100)}%。`+tier(['遅いサーブです。','ふつうの速さです。','速いサーブです。','非常に速いサーブです。']);
   if(k===STM)return `体力の最大値 ${100+5*w}。20を下回ると全スキルが3下がります。`;
   return `移動速度は標準の${Math.round(movePct(v))}%。`+tier(['遅めです。','ふつうです。','速いです。','非常に速いです。']);
@@ -2711,11 +2797,11 @@ const HOWTO=()=>[
     ['まずはこれだけ',[['ゲーム','6対6のバレーボールです。あなたは手前のコート(スコアは左側)です。'],['始め方','「試合開始」→14人を選ぶ→スタメン7人を決めます。'],['操作','選手は自動で動きます。指示とタイミングのタップで戦います。'],['おすすめ','はじめは相手の強さ「よわい」。']]],
     ['ルール',[['得点','ラリーポイント制。2点差がつくまで続きます。'],['ローテ','サーブ権を取ったチームは1つ回ります。'],['表示','あと1点でセットや試合が決まる時は、セットポイント/マッチポイントが出ます。'],['結果','試合後に結果とMVP(総得点が一番多い選手)。過去10試合はホームに残ります。']]]]],
   ['攻撃',[
-    ['サーブ',[['狙う','相手コートをタップ。'],['打つ','動くバーを「タップで止める」。黄はクリティカル、赤はミス。位置は毎回変わり、幅はサーブの能力で決まります。'],['ネットイン','5%で白帯に当たり、前に落ちます。連打で間に合うことがあります。'],['種類','種類と打つ場所は、選手の編集画面で決めます。'],['ジャンプフローター','左右に加えて前後にも揺れます。急に落ちたり、ふわっと伸びたりします(大きい揺れほどまれ)。']]],
+    ['サーブ',[['狙う','相手コートをタップ。'],['打つ','動くバーを「タップで止める」。黄はクリティカル、赤はミス。緑で打っても15%はネットかアウトになります。位置は毎回変わり、幅はサーブの能力で決まります。'],['ネットイン','5%で白帯に当たり、前に落ちます。連打で間に合うことがあります。'],['種類','種類と打つ場所は、選手の編集画面で決めます。'],['ジャンプフローター','左右に加えて前後にも揺れます。急に落ちたり、ふわっと伸びたりします(大きい揺れほどまれ)。']]],
     ['トス',[['指示','打たせたい選手の札をタップ。水色の輪が目印。'],['評価','GOOD/やや乱れ/乱れ。乱れは50%で少しずれます。'],['クイック','セッターがトスを上げる時だけ使えます。'],['パイプ','後衛OHの中央からの速いバックアタック。A・Bパスで、セッターがトスする時だけ。'],['コンビ','サーブレシーブかチャンスボールがA・Bパスの時、3種類から選べます(相手サーブ前か、トス先を選ぶ時)。'],['Aセミ切り込み','BクイックとセッターのAセミの2択。レフトが走り込みます。'],['ブロード','ミドルがライトへ流れながら左足で踏み切ります。打たない時はおとりで、ライトはCセミ(後衛のOPはバックアタック)。'],['1人時間差','ミドルがひと呼吸ためて打ちます。'],['ライトバック','後衛オポジットの高いバックアタック。'],['Aパス','セッターはジャンプトス(体力-1)。'],['2本目','セッターが1本目を取ったら、リベロ(いなければ後衛のOH)がトスします。セッターは打ちません。']]],
     ['スパイク',[['打つ','相手コートを長押しで狙い、指を離します。長いほど強打。'],['0〜20%','アタックラインの内側はフェイント、外側は軟打。ブロックに当たりません。'],['20〜30%','ロールショット。コースを狙う打ち方。ブロックが跳んでいれば60%で手に当たり(跳ね返りは物理演算)、40%でかわします。'],['30〜80%','ノーマルスパイク。'],['80〜100%','強打。ボールが赤く光ります。'],['フェイントとブロック','ネット際のフェイントは、前に跳んだブロッカーがいると止められます(両チーム)。'],['フェイント','落ちる所にいちばん近い選手が拾いに行きます。ブロックに跳んだ選手も、近ければ着地してすぐタップ1回で飛びつけます。タップが遅いと間に合いません。'],['クイック','ゲージが速くたまります。'],['赤いボール','強打の印。レシーブされると元に戻ります。']]]]],
   ['守備',[
-    ['レシーブ',[['サイン','相手サーブ前にクイックやレフトを読み、「レシーブ開始」。'],['タップ','黄色い輪の選手にボールが届く瞬間にタップ。早すぎ・遅すぎははじきます。押さないとレシーブしません(アウトやブロックアウトは見送れます)。'],['レシーブの能力','守備範囲の広さと、タップのシビアさが変わります。'],['サーブレシーブ','成功(A・Bパス)の目安は、レシーブ0で20%、5で40%、10で60%。タップが正確なら少し上がり、強いサーブほど下がります。'],['パス','A=定位置 / B=アタックライン内 / C=クイックや平行は使えない。']]],
+    ['レシーブ',[['サイン','相手サーブ前にクイックやレフトを読み、「レシーブ開始」。'],['タップ','黄色い輪の選手にボールが触れる瞬間にタップ。押さないとレシーブしません(アウトやブロックアウトは見送れます)。'],['判定','「ぴったり」はレシーブ0・1で±0.01秒、1上がるごとに+0.01秒(10で±0.1秒)。ぴったり=Aパス。その外0.05秒は「やや早い・遅い」でBかC。さらに外0.05秒は「早すぎ・遅すぎ」でCか大きな乱れ。それより外は「ミス」で、強打とクリティカルサーブは失点、ほかは大きく乱れるか相手コートへ返ります。'],['レシーブの能力','守備範囲の広さと、タップのシビアさが変わります。'],['サーブレシーブ','自分のタップは上の判定どおり。リリーフサーバーの球はBパスまでです。'],['パス','A=定位置 / B=アタックライン内 / C=クイックや平行は使えない。']]],
     ['連打とカバー',[['守備範囲','範囲内の球は連打なしで届きます。タップのタイミングだけ合わせます。'],['連打!','範囲外の球。3回以上の連打で速くなり、追いつけば拾います(体力-3)。間に合わないこともあります。'],['カバー','はじいた球は味方が追います。連打でつなぎます。強い球は遠くへ飛びます。'],['チャンスボール','連打でつないだ次の球は、高く返球します。受ける側はコンビが選べます。連打でもタップでも、押せば必ずA・Bパスになります(押さないと落ちます)。'],['反応','体の上や横を通る球にも反応します。セッターはサーブレシーブをしません。'],['限界','1列目の観客席より遠い球は、どちらのチームも拾えません。']]],
     ['ブロック',[['マーク','トスが上がる前に、打ちそうな相手をタップ。'],['ジャンプ','打つ直前に、もう一度タップ。'],['当たり方','結果は確率ではなく物理演算です。球の速さと角度、手のどこに当たったか、ブロック力で決まります。指先や手の外側は弾かれやすくなります。'],['ぴったり','ブロックアウトされず、ワンタッチでコートに残ります(シャットになることも)。ただし相手の強打は、球の勢いと当たり方しだいで大きく弾かれます。']]],
     ['ブロックの付き方(両チーム共通)',[['Aパス','平行トスは、マークなしだとほぼ追いつきません。マークしていても、クイックを見てから飛ぶので遅れて低くなります。それ以外は間に合います。'],['Bパス','平行トスをマークしていないと、遅れ気味で2枚の間が空きます。それ以外はきれいに2枚。'],['Cパス','マークに関係なく3枚。'],['締めたブロック','ミドルが間に合い、読みが当たった時(Cパスの3枚はいつも)は、ブロッカーの間を締めるので、間は抜けません。平行トスと、マークが外れた時は対象外。上と外側は抜けることがあります。'],['Aセミ','レフトをマークしていないと、Aセミへのブロックは1枚。'],['1人時間差','ミドルをマークしていないと、Aクイックのタイミングでミドルが跳んでしまいノーブロック。'],['コンビ','マーク(読み)した選手にトスが上がらないと、ブロックは1枚。'],['スピードスター','ミドルなら平行トスに間に合いやすいです。マークしていれば、Aパスでもきれいに2枚。']]]]],
@@ -2729,7 +2815,7 @@ const HOWTO=()=>[
     ['プレースタイル',[...Object.values(STYLES),['重なり','ブースター、ムードメーカー、クローザーは重ねて+3まで。'],['固定','選手ごとに決まっていて変更できません。']]]]],
   ['その他',[
     ['チャレンジ(イン/アウト)',[['対象','サイドラインかエンドラインから5cm以内に落ちた球。'],['回数','1セットに各チーム2回。成功すれば減りません。'],['判定','「チャレンジする」を選ぶと判定映像が流れます。']]],
-    ['相手の作戦',[['サーブ','ビッグサーバーはサーブをミスしません。'],['コンビ','A・Bパスの時、50%で使ってきます。'],['打ち分け','相手もフェイントとロールショットを使います。守備の空いた所を狙います。'],['分析','1セット目の10点ごろから、あなたがよく打つコースに守備とブロックを寄せ、よく打つ選手をマークします。'],['ブロックアウト','敵味方とも、スパイクがブロックに当たると、強打(ゲージ8割以上)は20%(サイドか奥)、それ以外は10%(サイド)でブロックアウト。残りは当たり方しだい(物理演算)。テクニシャンはさらに35%。'],['二段トス','2本目を連打で拾い、落下の前に追いついていれば上げられます。追いながら札をタップして、レフト・ライト・バックライトを選びます。きれいに上がる確率はトスの能力しだい(0で10%、10で80%)。大きく割れるとチャンスボールになります。相手は3枚ブロックです。'],['サーブレシーブ','リベロと、選手の編集で「入る」にしたOH・OPが受けます(初期はOHだけ)。並びはローテーションの決まりに合わせて変わります。ミドルはオーバーで受けに行きません。'],['吸い込み','ブロックが吸い込むと、50%は落ちて失点、45%は拾えて、5%はタッチネットの反則になります。'],['返球とダイレクト','レシーブが大きく乱れると、そのまま相手コートへ返ることがあります。アタックライン内に返った球は、ダイレクトで打てます。'],['強打','相手の強打のディグは、ぴったりでも35%(パワーヒッターは70%)で大きく弾かれます。'],['交代','2枚替えは12点、リリーフは16点から。'],['タイムアウト','5点から使います。']]],
+    ['相手の作戦',[['サーブ','ビッグサーバーはサーブをミスしません。'],['コンビ','A・Bパスの時、50%で使ってきます。'],['打ち分け','相手もフェイントとロールショットを使います。守備の空いた所を狙います。'],['分析','1セット目の10点ごろから、あなたがよく打つコースに守備とブロックを寄せ、よく打つ選手をマークします。'],['ブロックアウト','敵味方とも、スパイクがブロックに当たると、強打(ゲージ8割以上)は15%、それ以外は7%でブロックアウト(両チーム側のサイド・奥・コーナー)。残りは当たり方しだい(物理演算)。テクニシャンはさらに35%。'],['二段トス','2本目を連打で拾い、落下の前に追いついていれば上げられます。追いながら札をタップして、レフト・ライト・バックライトを選びます。きれいに上がる確率はトスの能力しだい(0で10%、10で80%)。大きく割れるとチャンスボールになります。相手は3枚ブロックです。'],['サーブレシーブ','リベロと、選手の編集で「入る」にしたOH・OPが受けます(初期はOHだけ)。並びはローテーションの決まりに合わせて変わります。ミドルはオーバーで受けに行きません。'],['吸い込み','ブロックが吸い込むと、50%は落ちて失点、45%は拾えて、5%はタッチネットの反則になります。'],['返球とダイレクト','レシーブが大きく乱れると、そのまま相手コートへ返ることがあります。アタックライン内に返った球は、ダイレクトで打てます。'],['強打','相手の強打のディグは、ぴったりでも35%(パワーヒッターは70%)で大きく弾かれます。'],['交代','2枚替えは12点、リリーフは16点から。'],['タイムアウト','5点から使います。']]],
     ['一人称モード(開発中)',[['注意','うまく動かないことがあります。'],['操作','左下で移動、右下でレシーブ・ジャンプ・ブロック。打つ時は黄色の輪へ走ってジャンプし、長押し。']]],
     ['練習とモード',[['チュートリアル','ホームの「チュートリアル」で、スパイク・トス・ブロック・レシーブ・サーブを1つずつ練習できます。'],['ソフトバレー','ホームの「設定」タブのボールで選ぶと、ボールが30%遅くなります。']]],
     ['保存と音',[['保存','チーム名、選手、通算記録、結果、色の設定は、この端末のブラウザに保存されます。'],['コートの色','「設定」タブでコートの中と外の色を選べます。'],['中断','ホームの「中断した試合を再開」から、そのラリーの最初に戻れます。'],['遊び方','試合中は「☰ メニュー」→「遊び方」でいつでも読めます(読んでいる間は止まります)。'],['音','「設定」タブでまとめて消せます。出ない時はiPhoneの消音モードも確認してください。']]]]]];
@@ -2970,6 +3056,7 @@ function step(dt){ // dt: 実時間
   if(!sheet.hidden&&G.phase!=='menu')return; // メニューを開いている間は止める
   videoTick(dt);timeoutTick(dt);warmUp(dt);
   if(G.input&&G.input.tick)G.input.tick(dt);
+  G.frameAt=performance.now();
   const sdt=dt*TS;G.clock+=sdt;
   walk(sdt);const due=G.timers.filter(x=>x.t<=G.clock);G.timers=G.timers.filter(x=>x.t>G.clock);due.forEach(x=>x.fn());
   const f=G.flight;
@@ -3125,13 +3212,13 @@ function trRegister(players){
 function trPlayerTeam(c){
   return {id:0,name:CNAMES[c],color:CUNI[c].main,lib:CUNI[c].lib,str:null,type:null,players:JSON.parse(JSON.stringify(CLUBS[c])),reg:regOf(c).slice(),src:c};
 }
-function trNewTeams(n,club){
+function trNewTeams(n,club,foreign=true){
   const me=trPlayerTeam(club),places=trShuffle(TR_PLACE.slice()),nicks=trShuffle(TR_NICK.slice());
   // 強豪・中堅・弱小が混ざるように割り振る
   const strs=trShuffle(Array.from({length:n-1},(_,i)=>['M','S','W','M','S','W','M','M'][i%8])),types=trShuffle(Array.from({length:n-1},(_,i)=>['atk','def','bal'][i%3]));
   const colors=trShuffle(Object.keys(UNI_COLORS).filter(c=>c!==me.color));
   const teams=strs.map((s,i)=>trMakeTeam(i+1,s,types[i],(places[i]+nicks[i%nicks.length]).slice(0,10),colors[i%colors.length]));
-  trForeign(teams);
+  if(foreign)trForeign(teams);
   return [me,...teams];
 }
 // 登録選手全体の5%を外国籍にする。1チーム2人まで、リベロは対象外。強豪に集まりやすい
@@ -3185,7 +3272,7 @@ function trCsSlots(groups){ // groups: リーグごとの進出チーム(順位�
 
 // ---- 作成 ----
 function trCreate(cfg){
-  const teams=trNewTeams(cfg.n,cfg.club),ids=trShuffle(teams.map(t=>t.id));
+  const teams=trNewTeams(cfg.n,cfg.club,cfg.foreign!==false),ids=trShuffle(teams.map(t=>t.id));
   const t={v:1,id:Date.now().toString(36)+trInt(100,999),created:Date.now(),type:cfg.type,bo:cfg.bo,n:cfg.n,times:cfg.times,leagues:cfg.type==='league'?cfg.leagues:1,cs:cfg.type==='league'&&cfg.cs,
     teams,tie:trShuffle(teams.map((_,i)=>i)),phase:cfg.type==='league'?'league':'knock',champion:null,groups:null,matches:null,bracket:null,csSeeds:null};
   if(t.type==='knock')t.bracket=trBracket(ids,'K');
@@ -3396,7 +3483,7 @@ function trTab(redraw){ // ホームの「大会モード」タブ
       h('p',{className:'note',textContent:'まだありません。大会は8件まで保存できます。'})),
     h('p',{className:'note center',textContent:'総当たりリーグ戦(CSあり・なし)とトーナメント戦で遊べます。操作とボールは「設定」の内容を使います。'})];
 }
-let trCfg={type:'league',n:8,bo:3,times:1,leagues:1,cs:true,club:0};
+let trCfg={type:'league',n:8,bo:3,times:1,leagues:1,cs:true,club:0,foreign:true};
 function trSetup(){
   const c=trCfg;
   const draw=()=>{const y=sheet.scrollTop;
@@ -3412,6 +3499,8 @@ function trSetup(){
         lab('リーグ数'),seg([[1,'1リーグ制'],[2,'2リーグ制']],'leagues'),
         lab('チャンピオンシップ(CS)'),seg([[false,'CSなし'],[true,'CSあり']],'cs'),
         h('p',{className:'note',textContent:c.cs?`各リーグの上位半分(${trQualCount(c.n/c.leagues)}チーム)がトーナメントで優勝を争います。`:'リーグ戦の順位が最終順位です。'})]:[]),
+      lab('外国籍の選手(相手チーム)'),seg([[true,'あり'],[false,'なし']],'foreign'),
+      h('p',{className:'note',textContent:c.foreign?'登録選手の約5%が外国籍(全能力+2、1チーム2人まで、リベロは除く)になります。':'外国籍の選手がいないチームで始めます。'}),
       lab('あなたのチーム'),h('div',{className:'seg clubs'},...CLUB_IDS.map(k=>btn(CNAMES[k],()=>{c.club=k;draw()},c.club===k?'on':''))),
       h('p',{className:'note',textContent:'始めた時点の選手と登録をコピーします。あとで編集しても、この大会には影響しません。相手チームは自動で作ります。'}),
       go);
@@ -3474,7 +3563,7 @@ function trTeam(tid,id){
 }
 // [名前, 値, 表示, 規定(1試合あたりの本数とその列)]
 const TR_RANKS=[['得点',s=>points(s),v=>v+'点'],['決定率',s=>s.kill/s.att,v=>(v*100).toFixed(1)+'%',['att',5,'打数']],['ブロック',s=>s.bpt,v=>v+'本'],['エース',s=>s.ace,v=>v+'本'],
-  ['サーブ効果率',s=>(s.ace*100+s.eff*25-s.serr*25)/(s.srv*100),v=>(v*100).toFixed(1)+'%',['srv',5,'打数']],['レシーブ成功率',s=>(s.a+s.b)/s.rec,v=>(v*100).toFixed(1)+'%',['rec',5,'受数']]];
+  ['サーブ効果率',s=>(s.ace*100+s.eff*25-s.serr*25)/(s.srv*100),v=>(v*100).toFixed(1)+'%',['srv',5,'打数']],['レシーブ成功率',s=>(s.a+s.b*.5)/s.rec,v=>(v*100).toFixed(1)+'%',['rec',5,'受数']]];
 let trRankSel=0;
 function trRankList(t){
   const s=t.stats,[label,val,show,min]=TR_RANKS[trRankSel],games=t.groups.map((g,gi)=>trStandings(t,gi)).flat();
